@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢方症例検討【中級】舌診・脈診・腹診 - 医療従事者向け学習アプリ</title>
+<style>
+  :root{
+    --main: #5b7553;
+    --main-dark: #3f5638;
+    --accent: #c08552;
+    --bg: #faf7f0;
+    --card: #ffffff;
+    --text: #2c2c2c;
+    --muted: #6b6b6b;
+    --correct: #3f8f5a;
+    --wrong: #c0444a;
+    --exam: #8c6a9e;
+    --exam-bg: #f3eef7;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height:1.7;
+  }
+  header{
+    background: linear-gradient(135deg, var(--main-dark), var(--main));
+    color:#fff;
+    padding: 28px 20px;
+    text-align:center;
+  }
+  header h1{margin:0 0 6px; font-size:1.5rem;}
+  header .level-badge{
+    display:inline-block;
+    background: var(--accent);
+    color:#fff;
+    font-size:0.75rem;
+    font-weight:700;
+    border-radius: 12px;
+    padding: 2px 12px;
+    margin-bottom:8px;
+    letter-spacing:0.05em;
+  }
+  header p{margin:0; font-size:0.9rem; opacity:0.9;}
+  .container{
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+  .character-panel{
+    max-width: 720px;
+    margin: -22px auto 18px;
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    padding: 14px 18px;
+    display:flex;
+    align-items:center;
+    gap: 14px;
+    position: relative;
+    z-index: 2;
+  }
+  .character-emoji{
+    font-size: 2.4rem;
+    line-height:1;
+    transition: transform 0.35s;
+  }
+  .character-emoji.bounce{
+    animation: bounceGrow 0.6s ease;
+  }
+  @keyframes bounceGrow{
+    0%{ transform: scale(0.6) rotate(-8deg); }
+    50%{ transform: scale(1.3) rotate(6deg); }
+    100%{ transform: scale(1) rotate(0); }
+  }
+  .character-info{ flex:1; min-width:0; }
+  .character-label{
+    font-weight:700;
+    color: var(--main-dark);
+    font-size:0.95rem;
+  }
+  .character-sub{
+    font-size:0.8rem;
+    color: var(--muted);
+    margin-top:2px;
+  }
+  .character-progress{
+    height:6px;
+    background:#e5e0d3;
+    border-radius:5px;
+    overflow:hidden;
+    margin-top:6px;
+  }
+  .character-progress-fill{
+    height:100%;
+    background: var(--accent);
+    width:0%;
+    transition: width 0.4s;
+  }
+  .character-reset{
+    font-size:0.75rem;
+    color: var(--muted);
+    background:none;
+    border:none;
+    text-decoration:underline;
+    padding:0;
+    white-space:nowrap;
+  }
+  .level-up-toast{
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--main-dark);
+    color:#fff;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size:0.9rem;
+    font-weight:600;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    opacity:0;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 50;
+    pointer-events:none;
+  }
+  .level-up-toast.show{
+    opacity:1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .card{
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .category-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin: 16px 0 20px;
+  }
+  .category-list label{
+    background:#eef2ea;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size:0.85rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .category-list input{accent-color: var(--main);}
+  button{
+    font-family: inherit;
+    cursor:pointer;
+  }
+  .btn-primary{
+    background: var(--main);
+    color:#fff;
+    border:none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size:1rem;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover{ background: var(--main-dark); }
+  .btn-secondary{
+    background:#fff;
+    color: var(--main-dark);
+    border:1px solid var(--main);
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size:0.95rem;
+  }
+  .progress-bar{
+    height:8px;
+    background:#e5e0d3;
+    border-radius:6px;
+    overflow:hidden;
+    margin-bottom: 18px;
+  }
+  .progress-fill{
+    height:100%;
+    background: var(--accent);
+    width:0%;
+    transition: width 0.3s;
+  }
+  .meta-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .case-tag{
+    display:inline-block;
+    background:#eef2ea;
+    color: var(--main-dark);
+    font-size:0.75rem;
+    border-radius: 12px;
+    padding: 3px 10px;
+    margin-bottom: 10px;
+  }
+  .case-text{
+    font-size:1.02rem;
+    margin-bottom: 14px;
+    white-space: pre-line;
+  }
+  .exam-box{
+    background: var(--exam-bg);
+    border:1px solid #e0d4ea;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+  .exam-title{
+    font-size:0.82rem;
+    font-weight:700;
+    color: var(--exam);
+    margin-bottom: 8px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .exam-title::before{ content:"🔎"; }
+  .exam-row{
+    display:flex;
+    gap:10px;
+    font-size:0.92rem;
+    padding: 3px 0;
+  }
+  .exam-row + .exam-row{ border-top:1px dashed #ddd0e8; }
+  .exam-label{
+    flex:0 0 52px;
+    font-weight:700;
+    color: var(--exam);
+  }
+  .question-text{
+    font-weight:600;
+    margin-bottom: 14px;
+  }
+  .choices{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .choice-btn{
+    text-align:left;
+    background:#fff;
+    border:1.5px solid #d8d2c2;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size:0.98rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .choice-btn:hover:not(:disabled){
+    border-color: var(--main);
+    background:#f5f8f2;
+  }
+  .choice-btn:disabled{ cursor:default; }
+  .choice-btn.correct{
+    border-color: var(--correct);
+    background: #e9f6ee;
+    color: var(--correct);
+    font-weight:600;
+  }
+  .choice-btn.wrong{
+    border-color: var(--wrong);
+    background: #fbecec;
+    color: var(--wrong);
+    font-weight:600;
+  }
+  .explain-box{
+    margin-top: 20px;
+    padding: 16px 18px;
+    background: #f4f1e8;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    font-size:0.95rem;
+  }
+  .explain-box h4{
+    margin: 0 0 8px;
+    font-size:0.95rem;
+    color: var(--main-dark);
+  }
+  .explain-box .caution{
+    margin-top:10px;
+    color: var(--wrong);
+    font-size:0.88rem;
+  }
+  .explain-box .exam-point{
+    margin-top:12px;
+    padding:10px 12px;
+    background: var(--exam-bg);
+    border-left:3px solid var(--exam);
+    border-radius:6px;
+    font-size:0.9rem;
+  }
+  .explain-box .diff-box{
+    margin-top:12px;
+    padding:12px 14px;
+    background:#eef2ea;
+    border-left:3px solid var(--main);
+    border-radius:6px;
+    font-size:0.9rem;
+  }
+  .diff-box .diff-key{ margin-bottom:10px; }
+  .diff-box .diff-title{
+    font-weight:700;
+    color:var(--main-dark);
+    margin-bottom:6px;
+  }
+  .diff-box .diff-row{
+    display:flex;
+    gap:10px;
+    padding:5px 0;
+  }
+  .diff-box .diff-row + .diff-row{ border-top:1px dashed #cfd8c8; }
+  .diff-box .diff-name{
+    flex:0 0 110px;
+    font-weight:700;
+    color:var(--wrong);
+  }
+  .result-icon{
+    font-size:1.3rem;
+    font-weight:700;
+    margin-bottom: 10px;
+  }
+  .result-icon.ok{ color: var(--correct); }
+  .result-icon.no{ color: var(--wrong); }
+  .nav-row{
+    display:flex;
+    justify-content:flex-end;
+    margin-top: 18px;
+  }
+  .start-screen, .end-screen{ text-align:center; }
+  .start-screen h2, .end-screen h2{ margin-top:0; }
+  .score-big{
+    font-size:2.4rem;
+    font-weight:700;
+    color: var(--main-dark);
+    margin: 10px 0;
+  }
+  .review-item{
+    text-align:left;
+    border-bottom: 1px solid #eee;
+    padding: 12px 0;
+    font-size:0.9rem;
+  }
+  .review-item .q{ font-weight:600; }
+  .review-item .ans-ok{ color: var(--correct); }
+  .review-item .ans-no{ color: var(--wrong); }
+  .primer{
+    text-align:left;
+    background:#f4f1e8;
+    border-radius:10px;
+    padding:14px 16px;
+    margin-top:18px;
+    font-size:0.86rem;
+  }
+  .primer summary{ cursor:pointer; color:var(--main-dark); font-weight:700; }
+  .primer table{ width:100%; border-collapse:collapse; font-size:0.82rem; margin-top:8px; }
+  .primer td{ padding:5px 8px; border-bottom:1px solid #e7e0d2; vertical-align:top; }
+  .primer td:first-child{ font-weight:700; color:var(--exam); white-space:nowrap; }
+  footer{
+    text-align:center;
+    font-size:0.78rem;
+    color: var(--muted);
+    padding: 10px 20px 30px;
+  }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="level-badge">初期研修医・中級</div>
+  <h1>漢方症例検討トレーニング</h1>
+  <p>舌診・脈診・腹診を加えて証を読み解く｜医師・薬剤師向け</p>
+</header>
+
+<div class="character-panel">
+  <div class="character-emoji" id="characterEmoji">🌰</div>
+  <div class="character-info">
+    <div class="character-label" id="characterLabel">タネ ｢漢方くん｣</div>
+    <div class="character-sub" id="characterSub">正解を3問重ねるごとに育っていきます</div>
+    <div class="character-progress"><div class="character-progress-fill" id="characterProgressFill"></div></div>
+  </div>
+  <button class="character-reset" id="characterResetBtn" title="キャラクターをタネに戻す">リセット</button>
+</div>
+
+<div class="level-up-toast" id="levelUpToast"></div>
+
+<div class="container">
+
+  <!-- スタート画面 -->
+  <div id="startScreen" class="card start-screen">
+    <h2>はじめに(中級)</h2>
+    <p style="text-align:left; color:var(--muted); font-size:0.92rem;">
+      中級では、各症例に<b>舌診・脈診・腹診</b>の所見を加えました。
+      患者背景・主訴・検査値に加えて、漢方独自の診察所見(四診のうち望診・切診)を読み取り、最も適切な漢方処方を選んでください。
+      解答後には、証(しょう)の考え方や構成生薬、使用上の注意に加えて、<b>舌・脈・腹の所見が処方選択をどう裏づけるか(読み解き)</b>を解説します。
+      出題したい領域を選んで開始してください。
+    </p>
+
+    <details class="primer">
+      <summary>中級の予習: 舌診・脈診・腹診の基本用語</summary>
+      <table>
+        <tbody>
+          <tr><td>舌質 淡白(たんぱく)</td><td>白っぽい舌。気虚・血虚・陽虚(冷え)の傾向。</td></tr>
+          <tr><td>舌 胖大・歯痕</td><td>むくんで歯の痕がつく。水滞・気虚・脾虚の所見。</td></tr>
+          <tr><td>舌質 紅・乾燥</td><td>赤く乾いた舌。熱証・陰虚(うるおい不足)の傾向。</td></tr>
+          <tr><td>舌 暗赤・瘀点/舌下静脈怒張</td><td>瘀血(血の停滞)の代表的所見。</td></tr>
+          <tr><td>白滑苔/白膩苔</td><td>白く湿った/べたつく苔。水滞・痰飲・寒の傾向。</td></tr>
+          <tr><td>脈 浮(ふ)</td><td>軽く触れて拍動を感じる。表証(病が体表)。</td></tr>
+          <tr><td>脈 沈(ちん)</td><td>強く押さないと触れない。裏証・虚・寒。</td></tr>
+          <tr><td>脈 緊・実/虚・弱</td><td>張りが強く力がある=実証/力がない=虚証。</td></tr>
+          <tr><td>脈 弦(げん)</td><td>琴の弦のように張る。少陽病・肝・気鬱。</td></tr>
+          <tr><td>胸脇苦満(きょうきょうくまん)</td><td>季肋部の抵抗・圧痛。柴胡剤の重要な腹証。</td></tr>
+          <tr><td>小腹急結(しょうふくきゅうけつ)</td><td>左下腹部の索状の圧痛・抵抗。瘀血の腹証(駆瘀血剤)。</td></tr>
+          <tr><td>小腹不仁(しょうふくふじん)</td><td>臍下の腹力低下・知覚鈍麻。腎虚の腹証(地黄剤)。</td></tr>
+          <tr><td>心下痞鞕(しんかひこう)</td><td>みぞおちのつかえ・抵抗。瀉心湯類・人参湯類など。</td></tr>
+          <tr><td>振水音(しんすいおん)</td><td>心窩部を叩くとポチャポチャ鳴る。胃内停水=水滞。</td></tr>
+          <tr><td>臍上悸(さいじょうき)</td><td>臍上で拍動を触れる。気の上衝・虚の所見。</td></tr>
+          <tr><td>腹直筋攣急(れんきゅう)</td><td>腹直筋が棒状に緊張。芍薬を含む方剤の適応の目安。</td></tr>
+        </tbody>
+      </table>
+    </details>
+
+    <div class="category-list" id="categoryList"></div>
+    <button class="btn-primary" id="startBtn">学習を始める</button>
+
+    <details style="text-align:left; margin-top:24px; font-size:0.88rem;">
+      <summary style="cursor:pointer; color:var(--main-dark); font-weight:600;">
+        参考: 厚生労働省「臨床研修の到達目標」が定める必修症候と漢方の関連(一部)
+      </summary>
+      <p style="color:var(--muted);">
+        初期研修医が経験すべき35の症候のうち、漢方薬がしばしば検討される代表例を挙げています。
+        ただし、漢方治療の適応を判断する前に、重篤な器質的疾患を除外する鑑別診断のプロセスが常に優先されます。
+      </p>
+      <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+        <tbody>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">全身倦怠感</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">補中益気湯・十全大補湯</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">不眠</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">酸棗仁湯・抑肝散</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">食欲不振・体重減少</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">補中益気湯・六君子湯(器質的疾患の除外が前提)</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">浮腫</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">防己黄耆湯・五苓散</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">リンパ節腫脹</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">柴胡剤(小柴胡湯等)/まず重大疾患の除外</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">発疹</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">消風散・十味敗毒湯</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">発熱</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">葛根湯・麻黄湯・小柴胡湯</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">頭痛・めまい</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">苓桂朮甘湯・呉茱萸湯</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">胸痛・動悸</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">苓桂朮甘湯(器質的心疾患の除外が前提)</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">咳・痰</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">麦門冬湯・小青竜湯・五虎湯</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">嘔気・嘔吐</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">六君子湯・半夏瀉心湯</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">腹痛・便通異常</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">大建中湯・麻子仁丸・真武湯</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">腰痛・関節痛</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">八味地黄丸・桂枝加朮附湯</td></tr>
+          <tr><td style="padding:4px 8px; border-bottom:1px solid #eee; font-weight:600;">四肢のしびれ</td><td style="padding:4px 8px; border-bottom:1px solid #eee;">牛車腎気丸・桂枝加朮附湯</td></tr>
+          <tr><td style="padding:4px 8px; font-weight:600;">不安・抑うつ</td><td style="padding:4px 8px;">半夏厚朴湯・加味逍遥散</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </div>
+
+  <!-- 問題画面 -->
+  <div id="quizScreen" class="card hidden">
+    <div class="meta-row">
+      <span id="progressLabel"></span>
+      <span id="scoreLabel"></span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <span class="case-tag" id="caseTag"></span>
+    <div class="case-text" id="caseText"></div>
+    <div class="exam-box" id="examBox"></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="choices" id="choices"></div>
+
+    <div id="explainBox" class="explain-box hidden">
+      <div class="result-icon" id="resultIcon"></div>
+      <h4>解説</h4>
+      <div id="explainText"></div>
+    </div>
+
+    <div class="nav-row" style="justify-content:space-between;">
+      <button class="btn-secondary" id="backToStartBtn">スタートに戻る</button>
+      <button class="btn-primary hidden" id="nextBtn">次の症例へ</button>
+    </div>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="endScreen" class="card end-screen hidden">
+    <h2>結果</h2>
+    <div class="score-big" id="finalScore"></div>
+    <p id="finalComment" style="color:var(--muted);"></p>
+    <button class="btn-primary" id="reviewBtn">解答を振り返る</button>
+    <button class="btn-secondary" id="restartBtn" style="margin-left:10px;">もう一度挑戦する</button>
+    <div id="reviewList" style="margin-top:20px; text-align:left;"></div>
+  </div>
+
+</div>
+
+<footer>漢方症例検討トレーニング【中級】｜ 本アプリは教育・学習目的の参考資料です。実臨床での処方判断は最新の添付文書・診療ガイドラインに基づき行ってください。</footer>
+
+<script>
+const CASES = [
+  {
+    id:1, category:"感染症", tag:"感染症・感冒",
+    case:"22歳女性。主訴:発熱、関節痛・腰痛。病歴:3日前から悪寒戦慄を伴う38.8℃の発熱が出現し、強い関節痛・腰痛を認める。発汗はみられず、脈は浮いて緊張が強い(浮緊)。体力は比較的充実している。既往歴:特記事項なし。BMI21.1(身長160cm/体重54kg)。血圧110/70mmHg、脈拍98/分。血液検査:WBC 9200/μL、Hb 13.0g/dL、Plt 22.0万/μL、CRP 2.5mg/dL、AST 18U/L、ALT 15U/L、BUN 12mg/dL、Cr 0.6mg/dL、Na 139mEq/L、K 4.0mEq/L、血糖 90mg/dL。",
+    exam:{ tongue:"舌質はほぼ正常色、薄い白苔で湿潤。", pulse:"浮・緊で有力(表寒・実証)。", abdomen:"腹力は中等度以上で充実、特記すべき抵抗・圧痛なし。" },
+    examPoint:"浮緊で有力な脈は『邪が体表にあり、体力(正気)も充実した実証の表寒』を示す典型所見。薄白苔・湿潤は熱が裏に入っていないことを支持し、無汗とあわせて発汗解表(麻黄湯)の適応を裏づけます。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["葛根湯","麻黄湯","桂枝湯","小柴胡湯"],
+    answer:1,
+    keyPoint:"無汗・強い悪寒戦慄・激しい関節痛に浮緊で有力な脈という、体力充実した実証の表寒(太陽病傷寒)。発汗解表する麻黄湯が最適。",
+    differentials:[
+      { name:"葛根湯", reason:"同じ無汗の表証だが項背部のこわばりが主目標で中等度の体力向け。本例ほど激しい悪寒戦慄・関節痛・浮緊有力脈の傷寒には麻黄湯が勝る。" },
+      { name:"桂枝湯", reason:"自然発汗のある虚証(表虚)向け。無汗で実証の本例には発汗力が不足。" },
+      { name:"小柴胡湯", reason:"往来寒熱・胸脇苦満を伴う少陽病の処方。発症初期で邪が体表にある本例とは病期が合わない。" }
+    ],
+    explain:"<b>正解:麻黄湯</b><br>無汗・強い悪寒戦慄・関節痛が著明で、体力が充実した実証の表寒証(太陽病)に用いる代表処方です。麻黄・桂皮で発汗を促し表の邪を発散させます。インフルエンザなど感冒初期で悪寒が強く無汗の場合によく選択されます。<br>葛根湯も表証無汗に使われますが、項背部のこわばりが主体でより中間証〜実証向け。桂枝湯は既に自然発汗がある虚証向けです。<br><b>古典:</b>『傷寒論』太陽病上篇「太陽病、頭痛発熱、身疼腰痛、骨節疼痛、悪風、無汗而喘者、麻黄湯主之」。<br><b>臨床エビデンス:</b>インフルエンザ患者を対象に麻黄湯とオセルタミビル等を比較した臨床研究があり、解熱までの時間や関節痛の改善が抗インフルエンザ薬と同等以上との報告がある(報告により数値に幅があり、解釈には注意を要する)。<br><b>薬理エビデンス:</b>麻黄(エフェドリン類アルカロイド)による発汗・解熱作用に加え、ウイルス増殖抑制や宿主免疫応答の調節作用が基礎研究で報告されている。",
+    caution:"麻黄(エフェドリン様作用)を含むため、高血圧・心疾患・前立腺肥大による排尿障害がある患者では動悸・不眠・排尿困難に注意。"
+  },
+  {
+    id:2, category:"感染症", tag:"感染症・感冒",
+    case:"45歳男性。主訴:発熱、項部のこわばり。病歴:感冒症状として発熱と項部・後頭部のこわばりが出現した。発汗はなく、咽頭痛があるが咳・痰は少ない。体力は中等度。既往歴:特記事項なし。BMI23.0(身長172cm/体重68kg)。血圧124/78mmHg、脈拍88/分。血液検査:WBC 7800/μL、Hb 14.5g/dL、Plt 21.0万/μL、CRP 1.8mg/dL、AST 22U/L、ALT 20U/L、BUN 14mg/dL、Cr 0.8mg/dL、Na 140mEq/L、K 4.2mEq/L、血糖 95mg/dL。",
+    exam:{ tongue:"薄い白苔、湿潤。舌質ほぼ正常。", pulse:"浮でやや緊、力は中等度。", abdomen:"腹力中等度。項部〜背部の筋緊張(項背強)が目立つ。" },
+    examPoint:"浮脈+無汗は表実、項背部の強いこわばりは葛根湯の目標症状そのもの。麻黄湯ほど脈の緊張は強くなく中等度の体力に対応し、項背強という局在所見が麻黄湯との鑑別点になります。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["葛根湯","桂枝湯","小青竜湯","半夏厚朴湯"],
+    answer:0,
+    keyPoint:"無汗で項部・後頭部のこわばり(項背強)が主体、浮脈・中等度の体力という表実。発汗しつつ項背のこわばりを緩める葛根湯が最適。",
+    differentials:[
+      { name:"桂枝湯", reason:"自然発汗のある虚証向け。無汗の本例には不適。" },
+      { name:"小青竜湯", reason:"水様性鼻汁・喀痰など水飲が主体のときの処方。本例は項背強が主体で水飲所見に乏しい。" },
+      { name:"半夏厚朴湯", reason:"咽喉の異物感・気のうっ滞に用いる処方で、感冒の表証には対応しない。" }
+    ],
+    explain:"<b>正解:葛根湯</b><br>感冒初期で無汗、項背部のこわばり(項背部痛・肩こり様症状)を特徴とする表証に用いる代表処方です。比較的体力がある中等度〜実証向けです。<br><b>古典:</b>『傷寒論』太陽病中篇「太陽病、項背強几几、反汗出悪風者、葛根湯主之」(原典は項背部のこわばりに自汗を伴う病態に言及するが、後世では無汗の感冒初期にも広く用いられる)。<br><b>臨床エビデンス:</b>感冒早期に投与することで症状の重症化や罹病期間を抑える可能性を示す観察研究があるが、大規模RCTによる確固たるエビデンスは限定的。<br><b>薬理エビデンス:</b>葛根に含まれるイソフラボン類による解熱・抗炎症作用、麻黄・桂皮による発汗・血管拡張作用が基礎研究で報告されている。",
+    caution:"麻黄を含むため、虚弱な高齢者や心疾患患者では動悸・不眠に注意。"
+  },
+  {
+    id:3, category:"感染症", tag:"感染症・遷延性感冒",
+    case:"35歳男性。主訴:感冒症状の遷延。病歴:感冒症状が8日間遷延し、微熱が続いている。食欲不振、悪心、口苦があり、季肋部に圧痛と抵抗感(胸脇苦満)を認める。体力中等度。既往歴:特記事項なし。BMI22.9(身長175cm/体重70kg)。血圧118/74mmHg、脈拍82/分。血液検査:WBC 6200/μL、Hb 14.0g/dL、Plt 20.0万/μL、CRP 1.2mg/dL、AST 28U/L、ALT 25U/L、BUN 13mg/dL、Cr 0.9mg/dL、Na 139mEq/L、K 4.1mEq/L、血糖 92mg/dL。",
+    exam:{ tongue:"白〜やや黄白色の苔。口苦を反映し舌辺やや紅。", pulse:"弦(やや細)。", abdomen:"両季肋部に抵抗・圧痛=胸脇苦満を明確に認める。腹力中等度。" },
+    examPoint:"弦脈と胸脇苦満は少陽病(半表半裏)・柴胡剤適応の二大目標所見。胸脇苦満が中等度で腹力も中等度であることが、より実証向けの大柴胡湯ではなく小柴胡湯を選ぶ根拠になります。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["小柴胡湯","補中益気湯","大柴胡湯","六君子湯"],
+    answer:0,
+    keyPoint:"遷延する感冒で往来寒熱・食欲不振・口苦・胸脇苦満・弦脈という少陽病(半表半裏)。和解する小柴胡湯が最適。",
+    differentials:[
+      { name:"補中益気湯", reason:"気虚の倦怠・食欲不振に用いる補剤。胸脇苦満・口苦・弦脈の少陽病実態には対応しない。" },
+      { name:"大柴胡湯", reason:"同じ柴胡剤だが体力充実・便秘・心下急(より実証)向け。本例は腹力・胸脇苦満とも中等度。" },
+      { name:"六君子湯", reason:"胃腸虚弱の食欲不振・胃もたれの処方で、半表半裏の病態ではない。" }
+    ],
+    explain:"<b>正解:小柴胡湯</b><br>少陽病期(感冒が長引き半表半裏の病態)で胸脇苦満を特徴とする中間証に用いる代表処方です。柴胡・黄芩を中心に構成されます。<br><b>古典:</b>『傷寒論』少陽病篇「往来寒熱、胸脇苦満、嘿嘿不欲飲食、心煩喜嘔…小柴胡湯主之」。<br><b>臨床エビデンス:</b>慢性肝炎における肝機能改善効果を示す臨床研究が報告されている一方、間質性肺炎などの重大な副作用報告(id:20参照)から現在は慎重投与とされる。<br><b>薬理エビデンス:</b>柴胡に含まれるサイコサポニン類の抗炎症・免疫調節作用、肝細胞保護作用などが基礎研究で報告されている。",
+    caution:"間質性肺炎の重大な副作用が知られており、特にインターフェロン製剤との併用は禁忌。肝硬変・肝癌患者への投与も注意が必要。空咳・呼吸困難・発熱が出現した場合は直ちに中止し受診させる。"
+  },
+  {
+    id:4, category:"婦人科", tag:"婦人科・冷え/瘀血",
+    case:"28歳女性。主訴:冷え症、月経不順・月経痛。病歴:体力中等度以下で、冷え症が強く、月経不順・月経痛があり、立ちくらみやめまい、顔色不良(貧血様)を認める。下腹部痛はあるが圧痛は強くない。既往歴:特記事項なし。BMI18.4(身長158cm/体重46kg)。血圧98/60mmHg、脈拍78/分。血液検査:WBC 5200/μL、Hb 10.8g/dL、Plt 24.0万/μL、CRP 0.1mg/dL、AST 16U/L、ALT 14U/L、BUN 10mg/dL、Cr 0.6mg/dL、Na 140mEq/L、K 4.0mEq/L、血糖 88mg/dL。",
+    exam:{ tongue:"舌質 淡白で胖大、歯痕あり。白苔で湿潤。", pulse:"沈・細・弱。", abdomen:"腹力軟弱。臍傍に軽度の抵抗。心下振水音を触れることがあり、下腹部は冷たい。" },
+    examPoint:"淡白・胖大・歯痕の舌と沈細弱の脈は血虚+水滞を伴う虚証を示します。下腹部痛があっても圧痛が強くない(瘀血所見が軽い)点が、駆瘀血の桂枝茯苓丸ではなく、補血・利水主体の当帰芍薬散を選ぶ決め手です。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["桂枝茯苓丸","当帰芍薬散","加味逍遥散","温経湯"],
+    answer:1,
+    keyPoint:"虚証で冷え・貧血傾向・めまい・立ちくらみ(血虚+水滞)、淡白胖大舌・沈細弱脈で下腹部圧痛は乏しい。補血利水の当帰芍薬散が最適。",
+    differentials:[
+      { name:"桂枝茯苓丸", reason:"実〜中間証の瘀血(下腹部の強い圧痛・のぼせ)向け。本例は虚証で圧痛が乏しく合わない。" },
+      { name:"加味逍遥散", reason:"のぼせ・イライラ・多愁訴が主体の更年期向け。本例の貧血・水滞が前面の病態とは異なる。" },
+      { name:"温経湯", reason:"口唇乾燥・手掌煩熱を伴うより強い冷えの瘀血血虚向け。本例は水滞・貧血が主体。" }
+    ],
+    explain:"<b>正解:当帰芍薬散</b><br>虚証で冷え症・貧血傾向・めまいを伴う瘀血+水滞の代表処方です。当帰・芍薬・川芎で血を補い、茯苓・蒼朮・沢瀉で水滞を改善します。虚証婦人の月経異常・更年期症状の第一選択とされます。<br><b>古典:</b>『金匱要略』婦人妊娠病脈証并治「婦人懐妊、腹中㽲痛、当帰芍薬散主之」。<br><b>臨床エビデンス:</b>月経前症候群・更年期症状・妊娠中の腹痛などを対象とした臨床研究で症状改善効果が報告されている。<br><b>薬理エビデンス:</b>当帰・川芎による末梢血流改善作用、鎮痛・抗炎症作用が基礎研究で示されている。",
+    caution:"体力虚弱な人にも使いやすいが、著しい冷えには温経湯や当帰四逆加吴茱萸生姜湯なども検討。"
+  },
+  {
+    id:5, category:"婦人科", tag:"婦人科・瘀血",
+    case:"45歳女性。主訴:月経痛、のぼせ・肩こり。病歴:比較的体力があり、のぼせと肩こりを訴える。月経痛が強く、下腹部に圧痛(瘀血の所見)を認める。便秘傾向。既往歴:特記事項なし。BMI24.2(身長160cm/体重62kg)。血圧132/82mmHg、脈拍76/分。血液検査:WBC 6400/μL、Hb 13.2g/dL、Plt 23.0万/μL、CRP 0.2mg/dL、AST 20U/L、ALT 18U/L、BUN 15mg/dL、Cr 0.7mg/dL、Na 141mEq/L、K 4.3mEq/L、血糖 98mg/dL。",
+    exam:{ tongue:"舌質 暗赤色〜紫がかり、瘀点を認める。舌下静脈の怒張。", pulse:"沈〜やや渋(ちつ)、力は保たれる。", abdomen:"腹力中等度以上。左下腹部(S状結腸部)に索状の圧痛・抵抗=小腹急結を認める。" },
+    examPoint:"暗赤舌・瘀点・舌下静脈怒張、そして小腹急結は瘀血の代表的所見。腹力が保たれた中間〜実証で瘀血腹証が明瞭という組み合わせが、虚証の当帰芍薬散ではなく駆瘀血剤・桂枝茯苓丸を選ぶ根拠です。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["桂枝茯苓丸","当帰芍薬散","八味地黄丸","苓桂朮甘湯"],
+    answer:0,
+    keyPoint:"中間〜実証で瘀血(月経痛・のぼせ・肩こり・便秘)、暗赤舌・小腹急結という瘀血腹証が明瞭。駆瘀血の桂枝茯苓丸が最適。",
+    differentials:[
+      { name:"当帰芍薬散", reason:"虚証・貧血・水滞の冷え向け。本例の実証で圧痛(小腹急結)の強い瘀血には力不足。" },
+      { name:"八味地黄丸", reason:"腰痛・夜間頻尿など腎虚の処方で、瘀血の月経痛には用いない。" },
+      { name:"苓桂朮甘湯", reason:"めまい・動悸など水滞の処方で、瘀血証ではない。" }
+    ],
+    explain:"<b>正解:桂枝茯苓丸</b><br>実証〜中間証で瘀血(のぼせ・肩こり・下腹部圧痛・月経異常)を特徴とする代表処方です。桃仁・牡丹皮などの駆瘀血薬を含みます。比較的体力がある人の月経痛・更年期症状に用います。<br><b>古典:</b>『金匱要略』婦人妊娠病脈証并治「婦人宿有㽲病…其癥不去故也、当下其癥、桂枝茯苓丸主之」。<br><b>臨床エビデンス:</b>月経困難症・子宮筋腫に伴う症状や更年期症状への効果を検討した臨床研究が報告されている。<br><b>薬理エビデンス:</b>桃仁・牡丹皮による抗血小板凝集作用・微小循環改善作用(瘀血改善)が基礎研究で示されている。",
+    caution:"妊娠中の使用は慎重に。"
+  },
+  {
+    id:6, category:"婦人科", tag:"婦人科・更年期",
+    case:"50歳女性。主訴:のぼせ、イライラ、不眠。病歴:更年期に入り、のぼせ、イライラ、不安感、不眠を訴える。体力は虚証〜中間証で、症状の訴えが多く一定しない(不定愁訴)。既往歴:特記事項なし。BMI22.5(身長155cm/体重54kg)。血圧138/86mmHg、脈拍84/分。血液検査:WBC 5600/μL、Hb 12.8g/dL、Plt 22.5万/μL、CRP 0.1mg/dL、AST 19U/L、ALT 17U/L、BUN 14mg/dL、Cr 0.6mg/dL、Na 140mEq/L、K 4.1mEq/L、血糖 95mg/dL。",
+    exam:{ tongue:"舌尖〜舌辺がやや紅、薄い苔。", pulse:"弦・細でやや数(さく)。", abdomen:"腹力中等度〜やや軟。軽度の胸脇苦満、臍傍に動悸を触れ、腹直筋にやや攣急。" },
+    examPoint:"舌辺の紅と弦細やや数の脈は、肝気鬱結+血虚に内熱(のぼせ・イライラ)を伴う状態を示します。軽度の胸脇苦満は柴胡剤の適応を、不定愁訴の多さと虚〜中間の腹力が加味逍遥散(逍遥散+清熱)を支持します。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["加味逍遥散","桂枝茯苓丸","抑肝散","防風通聖散"],
+    answer:0,
+    keyPoint:"虚〜中間証で、のぼせ・イライラ・不安・不眠など一定しない多彩な不定愁訴(気鬱+血虚+虚熱)、軽度の胸脇苦満。加味逍遥散が最適。",
+    differentials:[
+      { name:"桂枝茯苓丸", reason:"瘀血腹証(圧痛)が主体の実証向け。本例は虚証で多愁訴が前面、瘀血所見に乏しい。" },
+      { name:"抑肝散", reason:"易怒性・興奮(肝の高ぶり)が主体。本例ののぼせ・不安・多愁訴とはやや異なる。" },
+      { name:"防風通聖散", reason:"実証肥満・便秘の瀉剤で、更年期の不定愁訴には不適。" }
+    ],
+    explain:"<b>正解:加味逍遥散</b><br>虚証〜中間証で、のぼせ・精神不安・イライラなど不定愁訴の多い更年期症状に用いる代表処方です。柴胡・芍薬に加え山梔子・牡丹皮で熱を冷まします。<br><b>古典:</b>明代『内科摘要』(薺立斎)に記載。基方の逍遥散は『太平惠民和剤局方』に収載され、これに山梔子・牡丹皮を加えたものが加味逍遥散。<br><b>臨床エビデンス:</b>更年期障害と診断された40〜60歳女性を対象としたプラセボ対照二重盲検RCTで、血管運動神経症状・精神神経症状の有意な改善が報告されている。<br><b>薬理エビデンス:</b>セロトニン5-HT1A受容体機能の回復やPKA-CREB-BDNF経路を介する作用など、抗うつ・抗不安様作用の機序が基礎研究で示されている。",
+    caution:"山梔子を含む処方の長期連用で腸間膜静脈硬化症のリスクが報告されており、長期投与時は腹痛・下痢などの症状に注意する。"
+  },
+  {
+    id:7, category:"消化器・全身", tag:"気虚・術後",
+    case:"65歳男性。主訴:倦怠感、食欲不振。病歴:胃切除術後で、倦怠感が強く食欲不振、易疲労感、軽度の自汗がある。顔色不良で虚証。既往歴:胃切除術後。BMI19.8(身長168cm/体重56kg)。血圧108/66mmHg、脈拍88/分。血液検査:WBC 5400/μL、Hb 11.5g/dL、Plt 19.0万/μL、CRP 1.0mg/dL、AST 24U/L、ALT 19U/L、BUN 16mg/dL、Cr 0.9mg/dL、Alb 3.4g/dL、Na 138mEq/L、K 4.0mEq/L、血糖 102mg/dL。",
+    exam:{ tongue:"舌質 淡白で胖大、歯痕あり。薄い白苔。", pulse:"虚・大、あるいは沈んで弱い(按じて無力)。", abdomen:"腹力軟弱。心下痞をやや認め、腹直筋の緊張は低下。臍上に動悸を触れることがある。" },
+    examPoint:"淡白・歯痕舌と按じて無力の脈は気虚の典型。腹力軟弱+自汗+易疲労という『気が不足し昇発できない』像が、補気昇陽の補中益気湯(医王湯)に合致します。冷え・腸蠕動低下が主体なら大建中湯を考える鑑別ポイントです。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["補中益気湯","六君子湯","大建中湯","人参湯"],
+    answer:0,
+    keyPoint:"術後の全身倦怠・食欲不振・易疲労・自汗(気虚)、淡白歯痕舌・按じて無力の脈・軟弱な腹力。補気昇陽の補中益気湯(医王湯)が最適。",
+    differentials:[
+      { name:"六君子湯", reason:"胃もたれ・消化不良が主体の胃腸虚弱向け。本例は全身的な気虚・易疲労が前面。" },
+      { name:"大建中湯", reason:"腹部の冷えと腸蠕動低下が主体の処方。本例は腹部の冷えが主訴ではない。" },
+      { name:"人参湯", reason:"みぞおちの冷え・下痢など脾の冷えが主体。全身倦怠の気虚そのものへの補気は補中益気湯が適する。" }
+    ],
+    explain:"<b>正解:補中益気湯</b><br>気虚(倦怠感・食欲不振・易疲労感)に対する代表処方で、「医王湯」とも呼ばれます。術後の体力低下や慢性的な疲労、食欲不振の改善に広く用いられます。<br><b>古典:</b>李東垣『脾胃論』(金元時代)。脾胃の気を補い昇発させる処方として記載される。<br><b>臨床エビデンス:</b>虚弱高齢者を対象とした二重盲検RCT(N-of-1デザイン)でQOLの有意な改善が報告されている。<br><b>薬理エビデンス:</b>NK細胞活性の増強やリンパ球表面抗原発現の変化、インフルエンザ感染モデル動物での早期インターフェロン誘導・生存期間延長など、免疫賦活作用が報告されている。",
+    caution:"六君子湯は胃腸虚弱・消化不良が主体の場合に、大建中湯は腹部の冷えと腸管運動低下が主体の場合に選択する。"
+  },
+  {
+    id:8, category:"老年医学", tag:"腎虚・高齢者",
+    case:"70歳男性。主訴:腰痛、下肢のしびれ、夜間頻尿。病歴:腰痛、下肢のしびれと脱力感、夜間頻尿、口渇、めまいを訴える。胃腸は比較的丈夫。既往歴:特記事項なし。BMI23.5(身長165cm/体重64kg)。血圧142/84mmHg、脈拍76/分。血液検査:WBC 6000/μL、Hb 13.6g/dL、Plt 21.0万/μL、CRP 0.2mg/dL、AST 21U/L、ALT 18U/L、BUN 18mg/dL、Cr 1.0mg/dL(eGFR 60)、Na 140mEq/L、K 4.3mEq/L、血糖 104mg/dL。",
+    exam:{ tongue:"舌質 淡白〜やや乾、白苔。", pulse:"沈で、尺位(尺中)が弱い。", abdomen:"臍下の腹力が低下し知覚も鈍い=小腹不仁。少腹拘急を伴うことがある。" },
+    examPoint:"尺位の弱い沈脈と小腹不仁は腎虚を示す古典的所見で、地黄剤(八味地黄丸)の中核的目標です。胃腸が丈夫で地黄に耐えられること、浮腫が目立たないことから牛車腎気丸ではなく八味地黄丸が第一選択になります。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["八味地黄丸","牛車腎気丸","六味丸","苓姜朮甘湯"],
+    answer:0,
+    keyPoint:"高齢者の腰痛・下肢脱力・夜間頻尿・口渇(腎虚)、尺位の弱い沈脈・小腹不仁。胃腸が丈夫で浮腫が乏しいので温補腎の八味地黄丸が最適。",
+    differentials:[
+      { name:"牛車腎気丸", reason:"八味地黄丸+牛膝・車前子で、下肢浮腫・しびれが強いときに選ぶ。本例は浮腫が目立たない。" },
+      { name:"六味丸", reason:"附子・桂皮を含まず冷えのない陰虚向け。本例は冷え・夜間頻尿があり温める必要がある。" },
+      { name:"苓姜朮甘湯", reason:"腰の冷え(腰冷)主体の水滞向けで、腎虚の全体像(夜間頻尿・口渇)には対応しない。" }
+    ],
+    explain:"<b>正解:八味地黄丸</b><br>腎虚(腰痛・下肢脱力・夜間頻尿・口渇・めまい)に対する代表処方です。地黄を中心に構成され、高齢者の泌尿器・腰下肢症状に広く用いられます。<br><b>古典:</b>『金匱要略』に崔氏八味丸として記載され、後世に八味地黄丸として定着した。<br><b>臨床エビデンス:</b>高齢者の夜間頻尿・腰痛・冷えに対する効果を検討した臨床研究が報告されている。<br><b>薬理エビデンス:</b>地黄・山薬などによる抗酸化作用や腎機能保護作用が基礎研究で示されている。",
+    caution:"地黄は胃にもたれやすく、胃腸虚弱で下痢しやすい人には不向き。その場合は六味丸や牛車腎気丸への変更を検討。"
+  },
+  {
+    id:9, category:"老年医学", tag:"腎虚・むくみ",
+    case:"75歳女性。主訴:下肢の冷え・しびれ、腰痛。病歴:下肢の強い冷えとしびれ、腰痛、軽度の下肢浮腫がある。既往歴:胃腸が弱く、下痢しやすい体質。BMI23.1(身長150cm/体重52kg)。血圧148/86mmHg、脈拍74/分。血液検査:WBC 5800/μL、Hb 12.0g/dL、Plt 20.0万/μL、CRP 0.3mg/dL、AST 20U/L、ALT 17U/L、BUN 22mg/dL、Cr 1.1mg/dL(eGFR 45)、Na 139mEq/L、K 4.4mEq/L、血糖 100mg/dL。",
+    exam:{ tongue:"舌質 淡白で胖大、歯痕あり、湿潤。", pulse:"沈・弱。", abdomen:"小腹不仁を認め、腹力軟弱。下肢に圧痕性浮腫。" },
+    examPoint:"小腹不仁(腎虚)に加え、胖大・歯痕・湿潤の舌と浮腫という水滞所見が重なる点が八味地黄丸との分かれ目。腎虚+水滞には牛膝・車前子を加えた牛車腎気丸が下肢の冷え・しびれ・むくみに適します。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["八味地黄丸","牛車腎気丸","防己黄耆湯","五苓散"],
+    answer:1,
+    keyPoint:"腎虚(小腹不仁)に下肢の強い冷え・しびれ・浮腫(水滞)が加わる高齢者。八味地黄丸に牛膝・車前子を加えた牛車腎気丸が最適。",
+    differentials:[
+      { name:"八味地黄丸", reason:"腎虚の基本方だが、浮腫・しびれが強い本例には利水を強めた牛車腎気丸が優る。" },
+      { name:"防己黄耆湯", reason:"気虚の水太り・多汗の浮腫向け。腎虚の腰下肢症状ではない。" },
+      { name:"五苓散", reason:"口渇・尿量減少を伴う急性の水滞向け。慢性の腎虚+冷えには対応しない。" }
+    ],
+    explain:"<b>正解:牛車腎気丸</b><br>八味地黄丸に牛膝・車前子を加えた処方で、下肢の冷え・しびれ・むくみが強い場合に適しています。腎虚の中でも水滞傾向が強い高齢者の症状に向きます。<br><b>古典:</b>中国宋代『済生方』(厳用和)に八味丸へ牛膝・車前子を加えた処方として記載される。<br><b>臨床エビデンス:</b>糖尿病性末梢神経障害やオキサリプラチン誘発末梢神経障害に対する効果を検討したRCTが複数報告されている。<br><b>薬理エビデンス:</b>牛膝・車前子による利水作用、神経保護・抗酸化作用が基礎研究で示されている。",
+    caution:"地黄を含むため胃腸への負担に注意し、悪心・食欲不振が出現した場合は減量や処方変更を検討。"
+  },
+  {
+    id:10, category:"小児・アレルギー", tag:"アレルギー性鼻炎",
+    case:"8歳男児。主訴:水様性鼻汁、くしゃみ。病歴:水のような鼻汁とくしゃみ、軽い咳が続いている。体力は中等度。既往歴:アレルギー性鼻炎の既往あり。BMI15.9(身長128cm/体重26kg)。血圧102/64mmHg、脈拍92/分。血液検査:WBC 7200/μL、Hb 12.8g/dL、Plt 28.0万/μL、CRP 0.1mg/dL、好酸球6.0%、AST 24U/L、ALT 16U/L、BUN 11mg/dL、Cr 0.4mg/dL、Na 140mEq/L、K 4.2mEq/L、血糖 88mg/dL。",
+    exam:{ tongue:"舌質 淡、白く滑らかで湿った苔(白滑苔)。", pulse:"浮(やや弦)。", abdomen:"心下に振水音を触れる。腹力中等度。" },
+    examPoint:"白滑苔と心下の振水音は『水飲(体表近くの水滞)』を示す所見で、水様性鼻汁・くしゃみと一致します。表寒に水飲を伴う病態=小青竜湯の典型像で、温化水飲の方意を裏づけます。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["小青竜湯","葛根湯","麦門冬湯","五虎湯"],
+    answer:0,
+    keyPoint:"水様性鼻汁・くしゃみ、淡舌・白滑苔・心下振水音という表寒+水飲。温化水飲の小青竜湯が最適。",
+    differentials:[
+      { name:"葛根湯", reason:"無汗・項背強の表証向けで、水様鼻汁(水飲)が主体ではない。" },
+      { name:"麦門冬湯", reason:"乾いた空咳(陰虚燥)向けで、水様分泌が多い本例とは正反対の病態。" },
+      { name:"五虎湯", reason:"熱を伴う咳・喘鳴(肺熱)向けで、水様鼻汁の寒証には用いない。" }
+    ],
+    explain:"<b>正解:小青竜湯</b><br>水様性鼻汁・くしゃみを特徴とするアレルギー性鼻炎や気管支炎に用いる代表処方です。麻黄・細辛・乾姜などで水様の分泌を改善します。<br><b>古典:</b>『傷寒論』太陽病中篇「傷寒表不解、心下有水気…小青竜湯主之」。<br><b>臨床エビデンス:</b>アレルギー性鼻炎患者を対象とした臨床研究で、抗ヒスタミン薬と同等程度の症状改善効果が報告されている。<br><b>薬理エビデンス:</b>麻黄・細辛による抗アレルギー作用、肥満細胞からのヒスタミン遊離抑制作用が基礎研究で示されている。",
+    caution:"麻黄を含むため、動悸・不眠などの副作用に注意。"
+  },
+  {
+    id:11, category:"精神・心身症", tag:"気の異常",
+    case:"40歳男性。主訴:喉のつかえ感、不安感、不眠。病歴:ストレスが続き、喉のつかえ感(咽中異物感)と胸のつかえ、不安感、不眠を訴える。器質的異常は指摘されていない。既往歴:特記事項なし。BMI25.1(身長173cm/体重75kg)。血圧128/82mmHg、脈拍80/分。血液検査:WBC 6100/μL、Hb 14.8g/dL、Plt 24.0万/μL、CRP 0.1mg/dL、AST 23U/L、ALT 26U/L、BUN 15mg/dL、Cr 0.9mg/dL、Na 141mEq/L、K 4.2mEq/L、血糖 98mg/dL。",
+    exam:{ tongue:"白くやや膩(べたつく)苔、湿潤。", pulse:"弦・滑。", abdomen:"心下にややつかえ(心下痞)を認める。腹力中等度。" },
+    examPoint:"弦脈は気鬱を、滑脈・白膩苔は痰(湿)の停滞を示します。咽中異物感(梅核気)に痰気鬱結の所見が重なる点が、半夏・厚朴・蘇葉で理気化痰する半夏厚朴湯の適応を裏づけます。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["半夏厚朴湯","抑肝散","加味逍遥散","柴胡加竜骨牡蛎湯"],
+    answer:0,
+    keyPoint:"咽中異物感(梅核気)+胸のつかえ・不安・不眠、弦滑脈・白膩苔(痰気鬱結)。理気化痰の半夏厚朴湯が最適。",
+    differentials:[
+      { name:"抑肝散", reason:"易怒性・興奮(肝の高ぶり)が主体。咽喉異物感の痰気鬱結には対応しない。" },
+      { name:"加味逍遥散", reason:"のぼせ・多愁訴の更年期女性向け。梅核気が主訴の本例とは異なる。" },
+      { name:"柴胡加竜骨牡蛎湯", reason:"胸脇苦満・臍上動悸・驚きやすさを伴う実証の精神症状向け。本例は痰気鬱結が主体。" }
+    ],
+    explain:"<b>正解:半夏厚朴湯</b><br>咽中異物感(ヒステリーボール)、気の鬱滞による胸のつかえ感、不安・不眠を特徴とする病態に用いる代表処方です。半夏・厚朴・茯苓・生姜・蘇葉で構成されます。<br><b>古典:</b>『金匱要略』婦人雑病脈証并治「婦人咽中如有炙肉」(咽中炙臠)に対応する処方として記載される。<br><b>臨床エビデンス:</b>機能性ディスペプシアや咽喉頭異常感症を対象とした臨床研究で症状改善効果が報告されている。<br><b>薬理エビデンス:</b>厚朴に含まれるマグノロール等の成分による抗不安作用、消化管運動調節作用が基礎研究で示されている。",
+    caution:"特になし。比較的長期に使用しやすい処方。"
+  },
+  {
+    id:12, category:"精神・心身症", tag:"認知症BPSD",
+    case:"78歳女性。主訴:易怒性、興奮、不眠。病歴:最近、些細なことで激しく怒り出す、興奮しやすい、夜間不眠が目立つようになった。既往歴:認知症の診断あり。BMI21.0(身長148cm/体重46kg)。血圧136/78mmHg、脈拍80/分。血液検査:WBC 5700/μL、Hb 11.8g/dL、Plt 19.5万/μL、CRP 0.2mg/dL、AST 18U/L、ALT 15U/L、BUN 17mg/dL、Cr 0.8mg/dL(eGFR 52)、Na 139mEq/L、K 4.1mEq/L、血糖 96mg/dL。",
+    exam:{ tongue:"舌質 やや紅、薄い白苔。", pulse:"弦。", abdomen:"腹力中等度。左腹直筋の攣急(緊張)を触れ、臍傍に動悸を認める。" },
+    examPoint:"弦脈・左腹直筋攣急・臍傍動悸は『肝の高ぶり(肝気の亢進)』を示す抑肝散の腹証パターン。易怒性・興奮という肝の症状と一致し、BPSDに対する抑肝散の選択を裏づけます。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["抑肝散","半夏厚朴湯","加味逍遥散","酸棗仁湯"],
+    answer:0,
+    keyPoint:"易怒性・興奮・不眠(肝の高ぶり)、弦脈・左腹直筋攣急・臍傍動悸という腹証。認知症のBPSDに抑肝散が最適。",
+    differentials:[
+      { name:"半夏厚朴湯", reason:"咽喉異物感・痰気鬱結の処方で、易怒・興奮には対応しない。" },
+      { name:"加味逍遥散", reason:"のぼせ・多愁訴の更年期不定愁訴向けで、興奮・易怒が前面のBPSDとは異なる。" },
+      { name:"酸棗仁湯", reason:"疲れて眠れない虚労不眠向け。興奮・易怒を伴う本例とは病態が異なる。" }
+    ],
+    explain:"<b>正解:抑肝散</b><br>易怒性・興奮・不眠を特徴とする病態に用いる代表処方で、認知症の周辺症状(BPSD)に対するエビデンスもあり臨床で広く使用されます。<br><b>古典:</b>明代『保嬰撮要』(小児の癇症・夜泣きに対する処方として記載)。<br><b>臨床エビデンス:</b>Iwasakiらの観察者盲検RCT(認知症患者52例、抑肝散7.5g/日を4週間投与)で、NPI(行動・心理症状評価)の有意な改善とADL(Barthel Index)の維持・改善が報告されている。<br><b>薬理エビデンス:</b>グルタミン酸トランスポーター発現促進作用やセロトニン系神経伝達への作用が基礎研究で報告されている。",
+    caution:"甘草を含むため、長期連用時は偽アルドステロン症(低カリウム血症、血圧上昇、浮腫)に注意し、定期的に電解質をチェックする。"
+  },
+  {
+    id:13, category:"代謝・生活習慣病", tag:"肥満症",
+    case:"32歳男性。主訴:肥満、便秘傾向。病歴:便秘傾向があり血圧やや高め。体力は充実しており腹部に皮下脂肪が多い。既往歴:特記事項なし。BMI30.0(身長175cm/体重92kg)。血圧146/92mmHg、脈拍78/分。血液検査:WBC 7600/μL、Hb 15.4g/dL、Plt 26.0万/μL、CRP 0.6mg/dL、AST 34U/L、ALT 42U/L、γ-GTP 58U/L、BUN 14mg/dL、Cr 0.9mg/dL、Na 140mEq/L、K 4.0mEq/L、血糖 108mg/dL、HbA1c 5.8%、TG 182mg/dL、LDL-C 142mg/dL。",
+    exam:{ tongue:"舌質 紅、厚い黄苔。", pulse:"沈・実で力がある(滑)。", abdomen:"腹力充実、臍を中心に膨満した太鼓腹。心下〜腹部に抵抗、便秘傾向。" },
+    examPoint:"紅舌・厚い黄苔は裏熱を、沈実(滑)脈と充実した太鼓腹は実証・裏実を示します。この『体力充実+裏に熱と便秘』の像が、発汗・利尿・瀉下で熱と老廃物を排出する実証肥満薬・防風通聖散の目標です(虚証の防己黄耆湯とは正反対)。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["防風通聖散","大柴胡湯","補中益気湯","当帰芍薬散"],
+    answer:0,
+    keyPoint:"体力充実・太鼓腹・便秘・血圧高め、紅舌・厚い黄苔・沈実脈という裏熱の実証肥満。発汗・利尿・瀉下で排出する防風通聖散が最適。",
+    differentials:[
+      { name:"大柴胡湯", reason:"胸脇苦満・便秘の実証向けだが、本例は皮下脂肪・太鼓腹が中心で胸脇苦満が主体ではない。" },
+      { name:"補中益気湯", reason:"虚証の気虚向けで、実証肥満には方向が逆。" },
+      { name:"当帰芍薬散", reason:"虚証の冷え・貧血向けで、実証肥満には不適。" }
+    ],
+    explain:"<b>正解:防風通聖散</b><br>実証の肥満症に用いられる代表処方で、いわゆる「肥満治療薬」として知られます。発汗・利尿・瀉下作用を併せ持つ生薬を多数含みます。<br><b>古典:</b>金代『宣明論方』(劉完素)に記載。<br><b>臨床エビデンス:</b>BMI25以上の肥満患者を対象とした二重盲検RCT(8週間)で体重の有意な減少が報告されている。横浜市立大学による肥満・高血圧患者対象の24週間RCTでも体重・血糖・血圧の改善が報告されている。<br><b>薬理エビデンス:</b>麻黄のエフェドリン類による脂質代謝促進作用、内臓脂肪・肝脂肪の減少効果、大黄・芒硝による瀉下作用が報告されている。",
+    caution:"虚証(体力低下)の人には不向きで、下痢しやすい。山梔子・大黄を含むため長期連用時の消化器症状にも注意。"
+  },
+  {
+    id:14, category:"整形・救急", tag:"急性疼痛",
+    case:"55歳男性。主訴:ふくらはぎのこむら返り。病歴:就寝中に突然のふくらはぎのこむら返り(腓腹筋けいれん)が頻発し、激痛を訴える。既往歴:特記事項なし。BMI24.2(身長170cm/体重70kg)。血圧130/80mmHg、脈拍76/分。血液検査:WBC 6300/μL、Hb 14.6g/dL、Plt 23.0万/μL、CRP 0.1mg/dL、AST 22U/L、ALT 20U/L、BUN 14mg/dL、Cr 0.8mg/dL、Na 140mEq/L、K 3.9mEq/L、血糖 95mg/dL。",
+    exam:{ tongue:"舌質ほぼ正常、薄苔(証を強く問わず頓用)。", pulse:"特記すべき偏りなし(発作時はやや緊)。", abdomen:"腓腹筋の急な攣急が主体。腹直筋にも攣急を触れることがある。" },
+    examPoint:"芍薬甘草湯は虚実・寒熱を問わず筋の急な攣急(けいれん)に頓用するのが特徴で、舌脈の所見は決め手になりません。むしろ『筋の攣急』という腹診・身体所見そのものが芍薬(緩急)の適応を示します。だからこそ常用ではなく頓用が原則です。",
+    question:"この患者の急性発作時に最も適した漢方処方はどれか。",
+    choices:["芍薬甘草湯","桂枝加芍薬湯","当帰四逆加吴茱萸生姜湯","疎経活血湯"],
+    answer:0,
+    keyPoint:"急性の腓腹筋けいれん(こむら返り)の激痛。虚実を問わず筋の急な攣急に即効する芍薬甘草湯を頓用するのが最適。",
+    differentials:[
+      { name:"桂枝加芍薬湯", reason:"腹痛・しぶり腹(腹部の攣急)向けで、急性こむら返りの頓用薬ではない。" },
+      { name:"当帰四逆加吴茱萸生姜湯", reason:"冷えによる四肢痛・しもやけ・頭痛向けで、急性筋けいれんの即効薬ではない。" },
+      { name:"疎経活血湯", reason:"瘀血・血虚を伴う慢性の関節・筋肉痛向けで、発作時の即効目的には合わない。" }
+    ],
+    explain:"<b>正解:芍薬甘草湯</b><br>急性の筋けいれん・こむら返りに頓用で用いる代表処方です。芍薬と甘草のみの2味からなり、速効性が期待されます。<br><b>古典:</b>『傷寒論』太陽病中篇「傷寒、脈浮、自汗出…若厥愈足温者、更作芍薬甘草湯与之」。<br><b>臨床エビデンス:</b>2019年のシステマティックレビュー(3RCTを統合)で有効性が示され、肝硬変患者対象の多施設二重盲検RCT(2週間投与)でこむら返りの頻度・持続時間・疼痛の有意な改善が報告されている。腰部脊柱管狭窄症に伴うこむら返りでは筋弛緩薬エペリゾンより有効との報告もある。<br><b>薬理エビデンス:</b>芍薬による鎮痙作用(動物実験で骨格筋の収縮力減弱)、甘草のグリチルリチンによる抗炎症作用が報告されている。",
+    caution:"甘草を高用量で含むため、頻回・長期の連用は偽アルドステロン症(低カリウム血症、浮腫、血圧上昇)のリスクが高い。他の甘草含有製剤との併用時は総甘草量に注意。"
+  },
+  {
+    id:15, category:"消化器・術後", tag:"腹部の冷え",
+    case:"60歳女性。主訴:腹部膨満感。病歴:開腹術後で、腹部膨満感が強く腸蠕動の回復が遅れている。腹部は冷えており、温めると症状が緩和する。既往歴:開腹術後。BMI20.8(身長155cm/体重50kg)。血圧104/64mmHg、脈拍92/分。血液検査:WBC 9200/μL、Hb 10.6g/dL、Plt 30.0万/μL、CRP 4.5mg/dL、AST 26U/L、ALT 22U/L、BUN 16mg/dL、Cr 0.7mg/dL、Alb 3.0g/dL、Na 138mEq/L、K 3.8mEq/L、血糖 110mg/dL。",
+    exam:{ tongue:"舌質 淡白、白苔で湿潤。", pulse:"沈・遅・弱。", abdomen:"腹壁は薄く軟弱で冷たい。腹部膨満し、腸の蠕動が腹壁ごしに見える(蠕動不穏)。圧痛は乏しい。" },
+    examPoint:"沈遅弱の脈と冷たく軟弱な腹壁は裏寒(腹部の冷え)を示し、腹壁ごしに見える蠕動は腸管運動の失調を表します。この『腹中寒・蠕動亢進』が大建中湯の原典的目標(上衝皮起、出見有頭足)に一致します。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["大建中湯","安中散","人参湯","六君子湯"],
+    answer:0,
+    keyPoint:"術後の腹部の冷え・腸蠕動低下・腹満、沈遅弱脈・冷たく軟弱な腹壁・腹壁ごしの蠕動(腹中寒)。温裏の大建中湯が最適。",
+    differentials:[
+      { name:"安中散", reason:"冷えによる上腹部の胃痛・胸やけ向けで、術後の腸管蠕動低下・腹満には対応しない。" },
+      { name:"人参湯", reason:"脾の冷え・下痢が主体で、術後イレウス予防の主役ではない。" },
+      { name:"六君子湯", reason:"胃もたれ・食欲不振など上部消化管向けで、腹部の冷えと腸管運動低下が主体ではない。" }
+    ],
+    explain:"<b>正解:大建中湯</b><br>腹部の冷えと腸管蠕動運動の低下を特徴とする病態に用いる代表処方で、術後イレウスの予防・治療に頻用されます。山椒・乾姜・人参・膠飴で構成され腹部を温めます。<br><b>古典:</b>『金匱要略』腹満寒疝宿食病脈証并治「大寒痛、嘔不能飲食、腹中寒、上衝皮起、出見有頭足、上下痛而不可触近、大建中湯主之」。<br><b>臨床エビデンス:</b>食道・胃・大腸・肝・膵切除術や移植術など消化器外科領域で複数のRCTが実施され、術後イレウス予防効果が報告されており、周術期管理の「キードラッグ」として位置付けられている。<br><b>薬理エビデンス:</b>アセチルコリン分泌促進による消化管運動亢進作用、COX-2阻害による抗炎症作用、消化管血流改善作用が基礎研究で示されている。",
+    caution:"特になし。術後管理で広く使用される。"
+  },
+  {
+    id:16, category:"循環・神経", tag:"めまい・起立性調節障害",
+    case:"36歳女性。主訴:立ちくらみ、めまい、動悸。病歴:慢性的な立ちくらみ、めまい、動悸を訴える。虚証で、水分代謝の乱れ(水滞)が疑われる。既往歴:特記事項なし。BMI18.8(身長160cm/体重48kg)。血圧96/58mmHg、脈拍88/分。血液検査:WBC 5300/μL、Hb 11.6g/dL、Plt 22.0万/μL、CRP 0.1mg/dL、AST 17U/L、ALT 14U/L、BUN 11mg/dL、Cr 0.6mg/dL、Na 139mEq/L、K 4.0mEq/L、血糖 86mg/dL。",
+    exam:{ tongue:"舌質 淡で胖大、白く滑らかな苔。", pulse:"沈(やや弦)。", abdomen:"心下に振水音を触れ、臍上で動悸(臍上悸)を認める。腹力中等度〜やや軟。" },
+    examPoint:"心下の振水音と臍上悸は『水滞+気の上衝』を示し、めまい・立ちくらみ・動悸という症状と直結します。これが苓桂朮甘湯の古典的目標(気上衝胸、起則頭眩)に一致し、利水+降衝の方意を裏づけます。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["苓桂朮甘湯","五苓散","真武湯","当帰芍薬散"],
+    answer:0,
+    keyPoint:"虚証の立ちくらみ・めまい・動悸、心下振水音・臍上悸(水滞+気の上衝)。利水しつつ上衝を降ろす苓桂朮甘湯が最適。",
+    differentials:[
+      { name:"五苓散", reason:"口渇・尿量減少・浮腫の水滞向け。気の上衝(動悸・起立性のめまい)が主体の本例には苓桂朮甘湯が適する。" },
+      { name:"真武湯", reason:"附子を含む陽虚・強い冷えの水滞下痢向けで、本例ほどの冷えはない。" },
+      { name:"当帰芍薬散", reason:"血虚+水滞の婦人科症状向けで、気の上衝(動悸)が前面の病態ではない。" }
+    ],
+    explain:"<b>正解:苓桂朮甘湯</b><br>めまい・立ちくらみ・動悸を特徴とする水滞(水毒)に用いる代表処方です。茯苓・桂皮・蒼朮・甘草で構成され、起立性調節障害にも用いられます。<br><b>古典:</b>『傷寒論』および『金匱要略』痰飲咳嗽病脈証并治「心下逆満、気上衝胸、起則頭眩…苓桂朮甘湯主之」。<br><b>臨床エビデンス:</b>起立性調節障害やメニエール病に対する効果を検討した臨床研究が報告されている。<br><b>薬理エビデンス:</b>利水・抗浮腫作用に関する基礎研究、桂皮による末梢血管拡張作用が報告されている。",
+    caution:"甘草を含むため長期連用時は電解質に注意。"
+  },
+  {
+    id:17, category:"感染症・呼吸器", tag:"虚証の感冒",
+    case:"68歳男性。主訴:悪寒、咳、喘鳴。病歴:普段から冷え症で体力低下傾向があり、感冒に伴い悪寒が強く、水様痰を伴う咳と喘鳴が出現した。既往歴:特記事項なし。BMI21.3(身長165cm/体重58kg)。体温35.9℃、血圧102/64mmHg、脈拍90/分。血液検査:WBC 8100/μL、Hb 13.0g/dL、Plt 21.0万/μL、CRP 2.0mg/dL、AST 20U/L、ALT 18U/L、BUN 15mg/dL、Cr 0.9mg/dL、Na 138mEq/L、K 4.2mEq/L、血糖 98mg/dL。",
+    exam:{ tongue:"舌質 淡白、白苔で湿潤。", pulse:"沈・細・弱(少陰の脈)。", abdomen:"腹力軟弱、全体に冷えを触れる。" },
+    examPoint:"発熱がありながら脈が沈む(発熱・脈沈)のは少陰病=陽虚を伴う表寒の所見で、麻黄附子細辛湯の古典的目標そのものです。脈が浮緊で実証の麻黄湯とは脈状が正反対であることが鑑別の核心です。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["麻黄附子細辛湯","麻黄湯","小青竜湯","麦門冬湯"],
+    answer:0,
+    keyPoint:"普段から冷え症で体力低下、発熱があっても脈が沈む・悪寒が強い少陰病の感冒。陽を補いながら発散する麻黄附子細辛湯が最適。",
+    differentials:[
+      { name:"麻黄湯", reason:"実証・浮緊脈の表寒向け。脈沈・虚証の本例には発汗力が強すぎる。" },
+      { name:"小青竜湯", reason:"水様鼻汁・喀痰の水飲向けで、悪寒が強く脈沈の少陰病とは異なる。" },
+      { name:"麦門冬湯", reason:"乾いた空咳(陰虚燥)向けで、寒証の感冒には用いない。" }
+    ],
+    explain:"<b>正解:麻黄附子細辛湯</b><br>虚証で悪寒が強い感冒・気管支炎に用いる代表処方です。附子で陽気を補い体を温めながら、麻黄・細辛で表の邪を発散させます。<br><b>古典:</b>『傷寒論』少陰病篇「少陰病、始得之、反発熱、脈沈者、麻黄附子細辛湯主之」。<br><b>臨床エビデンス:</b>高齢者の感冒・気管支炎に対する効果を検討した臨床研究が報告されているが、大規模RCTによるエビデンスは限定的。<br><b>薬理エビデンス:</b>附子(アコニチン関連アルカロイド)による強心・体温保持作用、麻黄・細辛による鎮痛・鎮咳作用が基礎研究で報告されている。",
+    caution:"麻黄と附子を含むため、心疾患・高血圧患者では動悸・不整脈に注意し、慎重に投与する。"
+  },
+  {
+    id:18, category:"消化器", tag:"虚証の胃痛",
+    case:"48歳女性。主訴:胃痛、胸やけ。病歴:慢性的な胃痛と胸やけがあり、冷えると症状が悪化する。体力は虚証で、神経質な傾向がある。既往歴:特記事項なし。BMI18.8(身長158cm/体重47kg)。血圧100/62mmHg、脈拍70/分。血液検査:WBC 5100/μL、Hb 12.4g/dL、Plt 21.5万/μL、CRP 0.1mg/dL、AST 18U/L、ALT 16U/L、BUN 12mg/dL、Cr 0.6mg/dL、Na 140mEq/L、K 4.1mEq/L、血糖 90mg/dL。",
+    exam:{ tongue:"舌質 淡、白苔で湿潤。", pulse:"沈・遅・弱。", abdomen:"腹力軟弱、心下に振水音。心窩部に軽い圧痛があり、温めると軽減する。" },
+    examPoint:"沈遅弱の脈と心下の振水音、温めて軽減する心窩部痛は『胃の冷え(裏寒)+胃内停水』を示します。この虚寒の胃痛像が、桂皮・茴香などで温め延胡索で鎮痛する安中散の適応を裏づけます。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["安中散","大柴胡湯","半夏瀉心湯","茵蔘五苓散"],
+    answer:0,
+    keyPoint:"虚証で冷えると悪化する慢性の胃痛・胸やけ、沈遅弱脈・心下振水音・温めて軽減する心窩部痛(裏寒+胃内停水)。温める安中散が最適。",
+    differentials:[
+      { name:"大柴胡湯", reason:"実証・胸脇苦満・便秘向けで、虚証で冷えの胃痛には不適。" },
+      { name:"半夏瀉心湯", reason:"心下痞鞕と下痢・悪心(寒熱錯雑)向け。冷えで悪化する虚寒の胃痛とは異なる。" },
+      { name:"茵蔘五苓散", reason:"黄疸・口渇・浮腫など水滞向けで、胃痛の主役ではない。" }
+    ],
+    explain:"<b>正解:安中散</b><br>虚証の胃痛・胸やけ(神経性胃炎傾向)に用いる代表処方です。桂皮・延胡索・牡蠣・茴香などで構成され、冷えによる胃痛に適します。<br><b>古典:</b>中国宋代『太平惠民和剤局方』に収載。<br><b>臨床エビデンス:</b>機能性ディスペプシアや神経性胃炎に対する効果を検討した臨床研究が報告されている。<br><b>薬理エビデンス:</b>延胡索のコリデルミン等アルカロイドによる鎮痛作用、茴香のアネトールによる平滑筋弛緩・制酸作用が基礎研究で示されている。",
+    caution:"特になし。慢性胃炎・胃痛の虚証患者に広く使用される。"
+  },
+  {
+    id:19, category:"婦人科", tag:"冷え・瘀血",
+    case:"30歳女性。主訴:冷え症、月経不順。病歴:強い冷え症、下腹部痛、月経不順があり、皮膚の乾燥・あかぎれ、しもやけを伴う。既往歴:不妊治療中。BMI18.5(身長156cm/体重45kg)。血圧98/60mmHg、脈拍68/分。血液検査:WBC 5000/μL、Hb 11.9g/dL、Plt 20.0万/μL、CRP 0.1mg/dL、AST 17U/L、ALT 15U/L、BUN 11mg/dL、Cr 0.6mg/dL、Na 139mEq/L、K 4.0mEq/L、血糖 88mg/dL、フェリチン12ng/mL(低値)。",
+    exam:{ tongue:"舌質 淡でやや乾燥(口唇も乾燥・あれ)、薄苔。", pulse:"細・渋(じゅう)。", abdomen:"腹力軟弱、臍下に冷えを触れる。手掌のほてり(手掌煩熱)を伴うことがある。" },
+    examPoint:"細渋の脈と乾いた淡舌・口唇のあれは血虚+瘀血+乾燥を示し、強い冷えと手掌煩熱という上熱下寒の像が温経湯に特徴的です。皮膚乾燥・しもやけを伴う点が、水滞主体の当帰芍薬散との鑑別になります。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["温経湯","当帰芍薬散","桂枝茯苓丸","加味逍遥散"],
+    answer:0,
+    keyPoint:"強い冷え+皮膚・口唇の乾燥+手掌煩熱(上熱下寒)を伴う瘀血血虚、細渋脈。不妊治療の補助にも使う温経湯が最適。",
+    differentials:[
+      { name:"当帰芍薬散", reason:"水滞・貧血の冷え向け。皮膚乾燥・手掌煩熱・口唇乾燥を伴う本例には温経湯が適する。" },
+      { name:"桂枝茯苓丸", reason:"実証の瘀血向けで、虚証で乾燥の強い本例には不適。" },
+      { name:"加味逍遥散", reason:"のぼせ・多愁訴の更年期向けで、強い冷え・乾燥が主体ではない。" }
+    ],
+    explain:"<b>正解:温経湯</b><br>冷えが強い瘀血証に用いる代表処方で、皮膚の乾燥・しもやけを伴う月経異常や不妊治療の補助としても用いられます。<br><b>古典:</b>『金匱要略』婦人雑病脈証并治「問曰、婦人年五十所、病下利数十日不止…温経湯主之」。<br><b>臨床エビデンス:</b>月経異常や不妊症の補助療法としての効果を検討した臨床研究が報告されており、不妊治療との組み合わせで基礎体温の安定・妊娠率の改善が示された報告がある。<br><b>薬理エビデンス:</b>当帰・川芎による末梢循環改善作用(血流増加・冷え改善)が基礎研究で示されている。",
+    caution:"特になし。比較的長期投与されることが多い。"
+  },
+  {
+    id:20, category:"安全性・薬物相互作用", tag:"重大な副作用",
+    case:"55歳男性。主訴:空咳、労作時呼吸困難、発熱。病歴:慢性肝炎の経過観察中、小柴胡湯を3か月間服用している。最近、空咳と労作時の呼吸困難、38℃台の発熱が出現した。既往歴:慢性肝炎。BMI23.5(身長170cm/体重68kg)。体温38.2℃、血圧126/78mmHg、脈拍96/分、SpO2 94%(室内気)。血液検査:WBC 9800/μL、Hb 13.5g/dL、Plt 19.0万/μL、CRP 6.8mg/dL、AST 45U/L、ALT 52U/L、BUN 16mg/dL、Cr 0.9mg/dL、Na 139mEq/L、K 4.1mEq/L、KL-6 850U/mL(上昇)。",
+    exam:{ tongue:"舌質 紅でやや乾燥、薄苔(炎症・乾燥傾向)。", pulse:"浮〜数(発熱・呼吸器症状を反映)。", abdomen:"処方の元証として軽度の胸脇苦満を残すが、ここでは舌脈腹より急性の呼吸器所見・KL-6上昇が重要。" },
+    examPoint:"この症例では四診よりも『空咳・呼吸困難・発熱・SpO2低下・KL-6上昇』という西洋医学的所見が最優先。中級では『腹証が処方の適応に合っていても、重大な副作用を疑う臨床所見が出たら証の議論より中止・精査を優先する』という安全管理の判断が学習目標です。",
+    question:"次に取るべき対応として最も適切なものはどれか。",
+    choices:["直ちに服薬を中止し、速やかに医療機関(呼吸器科)を受診させる","用量を半分に減らして経過観察する","解熱剤を追加して同じ処方を継続する","麻黄湯に変更して継続する"],
+    answer:0,
+    keyPoint:"小柴胡湯服用中の空咳・労作時呼吸困難・発熱・SpO2低下・KL-6上昇は間質性肺炎を強く疑う。直ちに中止し呼吸器科で精査するのが最適。",
+    differentials:[
+      { name:"用量を半分に減らして経過観察", reason:"間質性肺炎を疑う状況で原因薬を継続することは禁忌に近く、減量では悪化を防げない。" },
+      { name:"解熱剤を追加して同処方を継続", reason:"原因薬を続けるうえ、発熱を抑えて重症化を見逃す危険がある。" },
+      { name:"麻黄湯に変更して継続", reason:"別の感冒薬への切替えは間質性肺炎の評価・治療にならず、麻黄で病状を悪化させうる。" }
+    ],
+    explain:"<b>正解:直ちに服薬を中止し、速やかに医療機関(呼吸器科)を受診させる</b><br>小柴胡湯は間質性肺炎という重大な副作用が知られており、空咳・呼吸困難・発熱は典型的な初期症状です。疑わしい場合は直ちに服薬を中止し、胸部画像検査などで評価する必要があります。<br><b>古典・処方背景:</b>小柴胡湯は『傷寒論』記載の処方だが、安全性の問題が重大。<br><b>安全性の歴史:</b>1991年添付文書に間質性肺炎の副作用が初記載。インターフェロン製剤との併用禁忌が1994年に追加。1996年3月に緊急安全性情報(ブルーレター)が発出。肝硬変・肝癌患者では重篤例が多数報告されている(PMDA安全性情報参照)。<br><b>薬理エビデンス:</b>柴胡含有製剤による肺への過敏性反応(免疫学的機序)が想定されているが、詳細な機序は未解明。",
+    caution:"インターフェロン製剤との併用は禁忌。肝硬変・肝癌患者への投与も注意。"
+  },
+  {
+    id:21, category:"安全性・薬物相互作用", tag:"偽アルドステロン症",
+    case:"72歳女性。主訴:下肢浮腫、血圧上昇、倦怠感。病歴:芍薬甘草湯(こむら返り)、大建中湯(便秘・腹部膨満)、抑肝散(不眠・易怒性)を同時に処方されている。最近、下肢の浮腫と血圧上昇、倦怠感が出現した。既往歴:上記3処方を併用中。BMI24.0(身長150cm/体重54kg)。血圧168/94mmHg(以前は130/78mmHg程度)、脈拍84/分。血液検査:WBC 5800/μL、Hb 12.6g/dL、Plt 21.0万/μL、CRP 0.2mg/dL、AST 19U/L、ALT 16U/L、BUN 18mg/dL、Cr 0.8mg/dL、Na 141mEq/L、K 2.9mEq/L(低カリウム血症)、血糖 100mg/dL。",
+    exam:{ tongue:"舌質 淡でやや胖大、白苔。", pulse:"沈でやや弦、力は中等度。", abdomen:"下肢に圧痕性浮腫。腹力中等度で、原処方の元証(攣急・冷え・易怒)は混在。" },
+    examPoint:"四診所見は各処方の元証を反映してまちまちですが、ここでの鍵は所見ではなく『甘草含有3処方の併用→総甘草量の増加→低K血症・浮腫・高血圧』という薬剤性病態。中級では、複数処方を重ねる際に各方剤の生薬重複(特に甘草)を確認する視点が学習目標です。",
+    question:"原因として最も考えられるものはどれか。",
+    choices:["甘草の重複摂取による偽アルドステロン症","附子による中毒症状","麻黄による交感神経刺激作用","地黄による胃腸障害"],
+    answer:0,
+    keyPoint:"甘草を含む3剤(芍薬甘草湯・大建中湯・抑肝散)併用→総甘草量増加→低K血症・浮腫・血圧上昇。甘草重複による偽アルドステロン症が最も考えられる。",
+    differentials:[
+      { name:"附子による中毒症状", reason:"動悸・しびれ・不整脈・悪心が主体で、低K血症・浮腫・血圧上昇という本例の所見は説明できない。" },
+      { name:"麻黄による交感神経刺激", reason:"この3処方に麻黄は含まれず、原因になり得ない。" },
+      { name:"地黄による胃腸障害", reason:"悪心・食欲不振・下痢が主で、低K血症・高血圧の機序にはならない。" }
+    ],
+    explain:"<b>正解:甘草の重複摂取による偽アルドステロン症</b><br>複数の漢方薬を併用すると甘草の総摂取量が増加し、低カリウム血症・浮腫・血圧上昇などの偽アルドステロン症を起こすことがあります。芍薬甘草湯・大建中湯・抑肝散はいずれも甘草を含むため、併用時は特に注意が必要です。<br><b>処方別の古典:</b>芍薬甘草湯(『傷寒論』)、大建中湯(『金匱要略』)、抑肝散(明代『保嬰撮要』)。<br><b>安全性エビデンス:</b>甘草含有製剤の多剤併用による偽アルドステロン症の症例報告が日本で多数報告されており、PMDA・医薬品安全情報でも注意喚起がなされている。<br><b>薬理機序:</b>グリチルリチン酸の腸内細菌による代謝産物グリチルレチン酸が11β-HSD2(腎尿細管でコルチゾルをコルチゾンに不活化する酵素)を阻害→コルチゾルがミネラルコルチコイド受容体を過剰に刺激→Na貯留・K排泄亢進→低K血症・高血圧・浮腫を来す。",
+    caution:"漢方薬を複数処方する際は、各処方の甘草含有量を確認し、総量を把握することが重要。電解質(特にK)のモニタリングを行う。"
+  },
+  {
+    id:22, category:"全身症候", tag:"必修症候:全身倦怠感",
+    case:"58歳女性。主訴:全身倦怠感、食欲不振。病歴:慢性的な全身倦怠感、食欲不振、立ちくらみ、皮膚の乾燥、軽度の貧血傾向があり、体力低下が著しい(著しい虚証)。既往歴:特記事項なし。BMI18.2(身長152cm/体重42kg)。血圧98/58mmHg、脈拍80/分。血液検査:WBC 4600/μL、Hb 10.2g/dL、Plt 19.0万/μL、CRP 0.1mg/dL、AST 18U/L、ALT 15U/L、BUN 12mg/dL、Cr 0.6mg/dL、Alb 3.6g/dL、Na 139mEq/L、K 4.0mEq/L、血糖 88mg/dL、フェリチン15ng/mL(低値)。",
+    exam:{ tongue:"舌質 淡白で胖大、歯痕あり、苔は少ない。皮膚・舌ともに乾燥傾向。", pulse:"沈・細・弱。", abdomen:"腹力軟弱。腹直筋の緊張低下、臍上悸を認め、皮膚は枯燥(つや・うるおい不足)。" },
+    examPoint:"淡白・歯痕(気虚)に加え、苔が少なく乾燥・皮膚枯燥・貧血(血虚)が重なる点が補中益気湯との分かれ目。気虚と血虚がともに強い『気血両虚』には、四君子湯+四物湯を基礎とする十全大補湯が適します。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["十全大補湯","補中益気湯","六君子湯","当帰芍薬散"],
+    answer:0,
+    keyPoint:"著しい虚証で全身倦怠・食欲不振に貧血・皮膚乾燥(血虚)も強い気血両虚。気血を共に補う十全大補湯が最適。",
+    differentials:[
+      { name:"補中益気湯", reason:"気虚主体の補剤。貧血・皮膚乾燥など血虚も強い本例には気血双補が必要で力不足。" },
+      { name:"六君子湯", reason:"胃腸虚弱の食欲不振向けで、全身の気血両虚には対応しきれない。" },
+      { name:"当帰芍薬散", reason:"血虚+水滞の婦人向けで、著しい全身衰弱の気血両虚には不十分。" }
+    ],
+    explain:"<b>正解:十全大補湯</b><br>気虚に加え血虚(貧血傾向・皮膚乾燥)も強い、補中益気湯よりさらに虚証が進んだ病態に用いる代表処方です。四君子湯+四物湯に黄耆・桂皮を加えた構成で、気血を共に補います。<br><b>古典:</b>中国宋代『太平惠民和剤局方』に収載。<br><b>臨床エビデンス:</b>進行・再発胃癌化学療法患者(n=31)で血液毒性の軽減(64.7%に改善)・非血液毒性症状(食欲不振・倦怠感)の改善(70.0%)が報告されている。卵巣癌患者(n=360)での標準治療への上乗せ効果として生存予後の改善が報告されている。<br><b>薬理エビデンス:</b>NK細胞活性の増強など免疫調節作用、動物実験での腫瘍増殖抑制・延命効果が報告されている。",
+    caution:"厚労省の臨床研修到達目標における必修症候『全身倦怠感』に該当。慢性疾患・悪性腫瘍など器質的疾患の除外を先行させることが前提。"
+  },
+  {
+    id:23, category:"全身症候", tag:"必修症候:浮腫",
+    case:"50歳女性。主訴:下肢浮腫、関節痛。病歴:体力虚弱で汗をかきやすく(多汗)、下肢の浮腫と軽い関節痛がある。いわゆる『水太り』体型で筋肉量は少ない。既往歴:特記事項なし。BMI27.2(身長158cm/体重68kg)。血圧128/80mmHg、脈拍78/分。血液検査:WBC 6200/μL、Hb 12.6g/dL、Plt 22.0万/μL、CRP 0.3mg/dL、AST 20U/L、ALT 19U/L、BUN 13mg/dL、Cr 0.7mg/dL、Na 140mEq/L、K 4.2mEq/L、血糖 98mg/dL。",
+    exam:{ tongue:"舌質 淡白で胖大、歯痕あり、白苔で湿潤。", pulse:"浮で力がない(虚)・弱。", abdomen:"腹壁は柔らかく水を含むように軟弱(いわゆる水ぶとり)。腹力低下、下肢に圧痕性浮腫。" },
+    examPoint:"胖大・歯痕・湿潤舌と、汗をかきやすく(表虚)力のない浮脈、軟弱で水を含む腹壁は『気虚+水滞の水太り』を示します。これが防己黄耆湯の典型像で、実証で太鼓腹・便秘の防風通聖散とは虚実が正反対です。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["防己黄耆湯","防風通聖散","五苓散","牛車腎気丸"],
+    answer:0,
+    keyPoint:"虚証で色白・汗をかきやすく、むくみやすい水太り+関節痛、胖大歯痕舌・力のない浮脈・軟弱な腹壁。益気利水の防己黄耆湯が最適。",
+    differentials:[
+      { name:"防風通聖散", reason:"実証・太鼓腹・便秘の肥満向けで、虚証の水太りとは虚実が正反対。" },
+      { name:"五苓散", reason:"口渇・尿量減少を伴う急性の水滞向けで、多汗・虚証の体質改善ではない。" },
+      { name:"牛車腎気丸", reason:"腎虚の下肢症状向けで、多汗の水太りには対応しない。" }
+    ],
+    explain:"<b>正解:防己黄耆湯</b><br>虚証で汗をかきやすく、浮腫・関節痛を伴う『水太り』タイプの代表処方です。防風通聖散は実証の肥満向けで、本症例には不適です。<br><b>古典:</b>『金匱要略』水気病脈証并治「風水、脈浮身重、汗出悪風者、防己黄耆湯主之」。<br><b>臨床エビデンス:</b>肥満に伴う関節痛・浮腫に対する効果を検討した臨床研究が報告されている。<br><b>薬理エビデンス:</b>黄耆の多糖類による免疫調節・利水作用、防己に含まれるテトランドリンなどアルカロイドの抗炎症・鎮痛作用が基礎研究で示されている。",
+    caution:"厚労省必修症候『浮腫』に該当。心性・腎性・肝性浮腫など器質的疾患の除外が前提となる。"
+  },
+  {
+    id:24, category:"皮膚", tag:"必修症候:発疹",
+    case:"30歳男性。主訴:瘙痒、滲出性皮疹。病歴:慢性湿疹があり、瘙痒が強く、体幹に滲出液を伴う皮疹が多発している。体力中等度。既往歴:慢性湿疹。BMI22.5(身長174cm/体重68kg)。血圧122/76mmHg、脈拍78/分。血液検査:WBC 7400/μL、Hb 14.6g/dL、Plt 25.0万/μL、CRP 0.4mg/dL、好酸球6.2%、AST 21U/L、ALT 19U/L、BUN 14mg/dL、Cr 0.8mg/dL、Na 140mEq/L、K 4.1mEq/L、血糖 92mg/dL。",
+    exam:{ tongue:"舌質 紅、黄色くべたつく苔(黄膩苔)。", pulse:"滑・数。", abdomen:"腹力中等度、特記すべき抵抗なし。" },
+    examPoint:"紅舌・黄膩苔・滑数脈は『湿熱』を示し、滲出液(分泌物)の多い瘙痒性皮疹と一致します。この湿熱+滲出という像が、清熱・去風・止痒の消風散の適応で、化膿初期主体の十味敗毒湯とは病態が異なります。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["消風散","十味敗毒湯","黄連解毒湯","温清飲"],
+    answer:0,
+    keyPoint:"滲出液が多く瘙痒が強い慢性湿疹、紅舌・黄膩苔・滑数脈という湿熱。清熱・去風・止痒の消風散が最適。",
+    differentials:[
+      { name:"十味敗毒湯", reason:"化膿性皮疹・蕁麻疹の急性期向けで、滲出の多い慢性湿疹とは病態が異なる。" },
+      { name:"黄連解毒湯", reason:"のぼせ・赤ら顔の実熱(乾いた炎症)向けで、滲出主体の湿熱には消風散が適する。" },
+      { name:"温清飲", reason:"乾燥・色素沈着を伴う血虚+熱の慢性皮膚炎向けで、滲出が多い本例には不適。" }
+    ],
+    explain:"<b>正解:消風散</b><br>分泌物(滲出液)が多く瘙痒が強い湿疹・皮膚炎に用いる代表処方です。十味敗毒湯は化膿性皮膚疾患の初期(膿瘍・蕁麻疹急性期)に用いられることが多く、本症例とは病態が異なります。<br><b>古典:</b>明代『外科正宗』(陳実功)に収載。<br><b>臨床エビデンス:</b>アトピー性皮膚炎・慢性湿疹を対象とした臨床研究で皮疹・瘙痒の改善効果が報告されている。<br><b>薬理エビデンス:</b>荊芥・防風などによる抗炎症作用、肥満細胞のヒスタミン遊離抑制作用が基礎研究で示されている。",
+    caution:"厚労省必修症候『発疹』に該当。"
+  },
+  {
+    id:25, category:"精神・心身症", tag:"必修症候:不眠",
+    case:"45歳女性。主訴:中途覚醒型不眠。病歴:寝つきは比較的良いが中途覚醒が多く、心身の疲労感と不安感が強い。体力虚弱。既往歴:特記事項なし。BMI20.3(身長160cm/体重52kg)。血圧110/68mmHg、脈拍74/分。血液検査:WBC 5300/μL、Hb 12.9g/dL、Plt 21.0万/μL、CRP 0.1mg/dL、AST 17U/L、ALT 15U/L、BUN 12mg/dL、Cr 0.6mg/dL、Na 140mEq/L、K 4.0mEq/L、血糖 90mg/dL。",
+    exam:{ tongue:"舌質 やや紅でやや乾、薄く苔は少なめ。", pulse:"細・やや数。", abdomen:"腹力軟弱。臍上悸を触れ、腹直筋に軽い攣急。" },
+    examPoint:"細やや数の脈とやや乾いた舌、臍上悸は『虚労による虚熱・心血不足』を示し、心身が疲れているのに眠れない病態と一致します。これが酸棗仁湯の目標(虚労虚煩不得眠)で、易怒・興奮(弦脈)主体の抑肝散とは異なります。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["酸棗仁湯","抑肝散","半夏厚朴湯","黄連解毒湯"],
+    answer:0,
+    keyPoint:"心身が疲れているのに眠れない・中途覚醒、虚弱で細やや数脈・臍上悸という虚労虚煩。酸棗仁湯が最適。",
+    differentials:[
+      { name:"抑肝散", reason:"易怒・興奮(肝の高ぶり)主体の不眠向けで、疲労して眠れない虚労不眠とは病態が異なる。" },
+      { name:"半夏厚朴湯", reason:"咽喉異物感・不安が主体の処方で、虚労の不眠が主訴ではない。" },
+      { name:"黄連解毒湯", reason:"のぼせ・赤ら顔・イライラの実熱の不眠向けで、虚証の本例には不適。" }
+    ],
+    explain:"<b>正解:酸棗仁湯</b><br>心身が疲労しているにもかかわらず眠れない、虚証の不眠(特に中途覚醒型)に用いる代表処方です。抑肝散は易怒性・興奮が主体の不眠に向きます。<br><b>古典:</b>『金匱要略』血痹虚労病脈証并治「虚労虚煩不得眠、酸棗仁湯主之」。<br><b>臨床エビデンス:</b>不眠症を対象としたRCTや観察研究が報告されており、睡眠の質(ピッツバーグ睡眠質問票等)の改善が示されている。<br><b>薬理エビデンス:</b>酸棗仁(サネブトナツメ種子)に含まれるジュジュボシドなどの成分がGABA系・セロトニン系を介した鎮静・催眠作用を発揮することが基礎研究で示されている。",
+    caution:"厚労省必修症候『不眠』に該当。"
+  },
+  {
+    id:26, category:"消化器", tag:"必修症候:便通異常(便秘)",
+    case:"75歳男性。主訴:便秘。病歴:便秘が続いており、便は硬く兎糞状になりやすい。体力は低下しており、腸の蠕動も弱い。既往歴:特記事項なし。BMI21.8(身長163cm/体重58kg)。血圧132/78mmHg、脈拍70/分。血液検査:WBC 5600/μL、Hb 13.0g/dL、Plt 20.0万/μL、CRP 0.2mg/dL、AST 19U/L、ALT 16U/L、BUN 17mg/dL、Cr 1.0mg/dL(eGFR 58)、Na 141mEq/L、K 4.3mEq/L、血糖 102mg/dL。",
+    exam:{ tongue:"舌質 やや乾、薄い黄苔(津液不足傾向)。", pulse:"沈(細)、あるいは浮いて渋。", abdomen:"腹力中等度〜やや軟。左下腸骨窩に硬い便塊を触れるが、腹満や圧痛は軽度。" },
+    examPoint:"やや乾いた舌(津液=腸の潤い不足)と、腹満が乏しく便塊のみ触れる所見は、強い裏実ではなく『虚〜中間で腸が乾いて便が硬い』状態を示します。これが緩和に潤腸通便する麻子仁丸の適応で、作用の強い大黄甘草湯は高齢虚弱には脱水・腹痛のリスクがあります。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["麻子仁丸","大黄甘草湯","防風通聖散","大建中湯"],
+    answer:0,
+    keyPoint:"高齢・虚弱で腸が乾き便が硬く兎糞状、腹満は軽く便塊のみ触れる。緩和に潤腸通便する麻子仁丸が最適。",
+    differentials:[
+      { name:"大黄甘草湯", reason:"瀉下作用が強く、高齢虚弱では腹痛・脱水のリスクが高い。" },
+      { name:"防風通聖散", reason:"実証肥満・便秘の瀉剤で、虚弱者には不適。" },
+      { name:"大建中湯", reason:"腸の冷え・蠕動低下の腹満向けで、乾いた硬便の潤腸目的ではない。" }
+    ],
+    explain:"<b>正解:麻子仁丸</b><br>高齢者・虚弱者で便が硬く兎糞状になる便秘に用いる、比較的緩和な瀉下作用を持つ代表処方です。大黄甘草湯は作用が強く、虚弱な高齢者では腹痛・脱水に注意が必要です。<br><b>古典:</b>『傷寒論』陽明病篇「趺陽脈浮而濇、浮則胃気強、濇則小便数、浮濇相搏、大便則硬、其脾為約、麻子仁丸主之」。<br><b>臨床エビデンス:</b>高齢者・脳卒中後患者の慢性便秘に対する効果を検討した臨床研究が報告されており、排便回数・便の性状改善が示されている。<br><b>薬理エビデンス:</b>麻子仁に含まれる脂肪酸類と大黄アントラキノン系成分の相乗的な緩和瀉下作用が基礎研究で示されている。",
+    caution:"厚労省必修症候『便通異常』に該当。"
+  },
+  {
+    id:27, category:"消化器", tag:"必修症候:便通異常(下痢)",
+    case:"65歳男性。主訴:水様性下痢。病歴:冷えに伴う水様性の下痢が続き、四肢の冷感、顔色不良、脈が微弱である。既往歴:特記事項なし。BMI19.8(身長168cm/体重56kg)。血圧96/58mmHg、脈拍100/分(微弱)。血液検査:WBC 8200/μL、Hb 14.8g/dL(血液濃縮疑い)、Plt 24.0万/μL、CRP 0.8mg/dL、AST 24U/L、ALT 20U/L、BUN 24mg/dL、Cr 1.1mg/dL、Na 136mEq/L、K 3.5mEq/L、血糖 94mg/dL。",
+    exam:{ tongue:"舌質 淡白で胖大、歯痕あり、白く滑らかな苔で湿潤。", pulse:"沈・微・弱(按じてほとんど触れない)。", abdomen:"腹力軟弱で腹部は冷たい。心下に振水音、臍下に力がない。" },
+    examPoint:"沈微の脈(少陰の脈)と冷たく軟弱な腹は『陽虚(腎陽の衰え)+水滞』を示し、四肢冷感・水様下痢と一致します。附子で温陽する真武湯の適応で、人参湯(脾の冷え・消化不良主体)より陽虚・水滞が前面に出ています。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["真武湯","五苓散","半夏瀉心湯","人参湯"],
+    answer:0,
+    keyPoint:"強い冷え・四肢冷感・脈沈微の水様下痢(腎陽虚+水滞)。附子で温陽し利水する真武湯が最適。",
+    differentials:[
+      { name:"五苓散", reason:"口渇・尿量減少を伴う水滞下痢向けで、陽虚・脈微の強い冷えには対応しない。" },
+      { name:"半夏瀉心湯", reason:"心下痞・寒熱錯雑の下痢向けで、強い冷え・陽虚の病態ではない。" },
+      { name:"人参湯", reason:"脾の冷え・消化不良が主体。脈沈微の腎陽虚+水滞には附子を含む真武湯が適する。" }
+    ],
+    explain:"<b>正解:真武湯</b><br>附子を含み、強い冷えと全身倦怠を伴う下痢に用いる代表処方です。人参湯は胃腸虚弱(冷え+消化不良)が主体の場合に用います。<br><b>古典:</b>『傷寒論』少陰病篇「少陰病、二三日不已…腹痛、小便不利、四肢沈重疼痛、自下利者…真武湯主之」。<br><b>臨床エビデンス:</b>慢性下痢・冷えを伴う消化器症状に対する効果を検討した臨床研究が報告されているが、大規模RCTによるエビデンスは限定的。<br><b>薬理エビデンス:</b>附子(アコニチン関連成分)による強心・末梢血管拡張作用、茯苓・白朮による利水作用が基礎研究で示されている。",
+    caution:"厚労省必修症候『便通異常』に該当。感染性腸炎など器質的疾患の除外を先行させる。"
+  },
+  {
+    id:28, category:"呼吸器", tag:"必修症候:咳・痰",
+    case:"60歳女性。主訴:乾性咳嗽。病歴:乾性咳嗽が長引いており、痰は少なく粘稠で、咽喉の乾燥感が強い。既往歴:特記事項なし。BMI20.0(身長155cm/体重48kg)。血圧118/72mmHg、脈拍76/分。血液検査:WBC 5900/μL、Hb 12.6g/dL、Plt 22.0万/μL、CRP 0.5mg/dL、AST 18U/L、ALT 16U/L、BUN 13mg/dL、Cr 0.7mg/dL、Na 140mEq/L、K 4.1mEq/L、血糖 92mg/dL。",
+    exam:{ tongue:"舌質 紅で乾燥、苔は少ない〜ほとんどない(無苔傾向)。", pulse:"細・やや数。", abdomen:"腹力中等度〜やや軟。特記すべき抵抗なし。" },
+    examPoint:"紅く乾いた無苔の舌と細やや数の脈は『肺・気道の乾燥(陰虚・燥)』を示し、痰が少なく粘稠な空咳と咽喉乾燥に一致します。これが滋潤・鎮咳の麦門冬湯の適応で、白滑苔・水様分泌の小青竜湯とは正反対の所見です。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["麦門冬湯","五虎湯","小青竜湯","半夏厚朴湯"],
+    answer:0,
+    keyPoint:"痰が少なく粘稠な空咳・咽喉乾燥(肺気道の乾燥)、紅舌・無苔・細やや数脈。滋潤鎮咳の麦門冬湯が最適。",
+    differentials:[
+      { name:"五虎湯", reason:"熱・喘鳴を伴う湿った咳(肺熱)向けで、乾いた空咳には不適。" },
+      { name:"小青竜湯", reason:"水様鼻汁・喀痰の水飲向けで、乾燥の本例とは正反対。" },
+      { name:"半夏厚朴湯", reason:"咽喉異物感・気鬱向けで、乾燥の空咳が主訴ではない。" }
+    ],
+    explain:"<b>正解:麦門冬湯</b><br>咽喉や気道の乾燥を伴う空咳に用いる代表処方です。小青竜湯は水様性鼻汁・分泌物が多い場合に向きます。<br><b>古典:</b>『金匱要略』肺痿肺癰咳嗽上気病脈証治「大逆上気、咽喉不利、止逆下気者、麦門冬湯主之」。<br><b>臨床エビデンス:</b>COPD患者を対象としたオープンラベル無作為化クロスオーバー試験(n=24、麦門冬湯9g/日×16週)で咳の強度が有意に改善したと報告されており、日本呼吸器学会の咳嗽ガイドラインにクラスIIのエビデンスとして記載されている。<br><b>薬理エビデンス:</b>麦門冬(ジャノヒゲ根塊)に含まれるステロイドサポニンなどによる気道粘膜保護・鎮咳作用が基礎研究で示されている。",
+    caution:"厚労省必修症候『咳・痰』に該当。長引く咳では結核・肺癌・間質性肺炎などの除外も重要。"
+  },
+  {
+    id:29, category:"整形", tag:"必修症候:関節痛",
+    case:"68歳女性。主訴:膝関節痛。病歴:膝関節痛があり、冷えると痛みが増悪する。虚証で、関節の腫脹は軽度。既往歴:特記事項なし。BMI25.1(身長152cm/体重58kg)。血圧134/80mmHg、脈拍74/分。血液検査:WBC 5700/μL、Hb 12.8g/dL、Plt 21.5万/μL、CRP 0.6mg/dL、AST 19U/L、ALT 17U/L、BUN 15mg/dL、Cr 0.8mg/dL、Na 140mEq/L、K 4.2mEq/L、血糖 98mg/dL。",
+    exam:{ tongue:"舌質 淡白、白苔で湿潤。", pulse:"沈(やや弦)・弱。", abdomen:"腹力軟弱、腹直筋にやや緊張。四肢末梢に冷えを触れる。" },
+    examPoint:"淡白舌・沈弱脈・末梢の冷えは『陽虚+寒湿』を示し、冷えで増悪する慢性関節痛に一致します。附子で温め桂枝で血行を促す桂枝加朮附湯の適応で、熱感・腫脹が強い実証の関節痛とは異なる虚寒の像です。",
+    question:"この患者に最も適した漢方処方はどれか。",
+    choices:["桂枝加朮附湯","防己黄耆湯","麻杏薏甘湯","疎経活血湯"],
+    answer:0,
+    keyPoint:"冷えで増悪する虚証の慢性膝関節痛(陽虚+寒湿)、淡白舌・沈弱脈・末梢の冷え。附子で温め桂枝で血行を促す桂枝加朮附湯が最適。",
+    differentials:[
+      { name:"防己黄耆湯", reason:"多汗・水太りの浮腫を伴う関節痛向けで、冷えで増悪する虚寒の関節痛とは異なる。" },
+      { name:"麻杏薏甘湯", reason:"湿を伴う比較的体力のある関節・筋肉痛向けで、冷え主体の虚証ではない。" },
+      { name:"疎経活血湯", reason:"瘀血・血虚を伴う慢性疼痛(夜間痛)向けで、附子による温めが主目的ではない。" }
+    ],
+    explain:"<b>正解:桂枝加朮附湯</b><br>附子を含み、冷えにより増悪する慢性の関節痛(変形性関節症など)に用いる代表処方です。<br><b>古典:</b>『傷寒論』の桂枝加附子湯を基に、日本で蒼朮を加えて創製された和製漢方(後世方)。<br><b>臨床エビデンス:</b>変形性膝関節症や慢性関節痛に対する効果を検討した臨床研究が報告されており、痛みの軽減が示されている。<br><b>薬理エビデンス:</b>附子のアコニチン関連成分による鎮痛・抗炎症作用、桂皮による血流改善作用が基礎研究で示されている。",
+    caution:"厚労省必修症候『関節痛』に該当。附子により動悸・のぼせが出る場合があり用量に注意。"
+  },
+  {
+    id:30, category:"安全性・鑑別診断", tag:"必修症候:リンパ節腫脹(red flag)",
+    case:"32歳女性。主訴:頸部リンパ節腫脹、体重減少。病歴:3週間持続する原因不明の頸部リンパ節腫脹があり、寝汗と体重減少を伴う(3か月で4kg減少)。既往歴:特記事項なし。BMI19.5(身長160cm/体重50kg)。血圧106/66mmHg、脈拍88/分。血液検査:WBC 11200/μL、Hb 10.8g/dL、Plt 38.0万/μL、CRP 3.6mg/dL、LDH 320U/L(上昇)、AST 22U/L、ALT 18U/L、BUN 12mg/dL、Cr 0.6mg/dL、Na 138mEq/L、K 4.1mEq/L、血糖 90mg/dL。頸部エコー:多発する腫大リンパ節(最大径2.5cm、辺縁不整、内部エコー不均一)を認める。",
+    exam:{ tongue:"舌質 やや紅、薄苔(慢性消耗を反映)。", pulse:"細・やや数で力がない。", abdomen:"腹力やや軟。所見は非特異的で、ここでは舌脈腹よりB症状と画像・LDHが決定的。" },
+    examPoint:"四診所見は非特異的で、漢方の証だけで判断してはいけない典型例です。発熱・寝汗・体重減少(B症状)、辺縁不整リンパ節、LDH上昇という『red flag』があるため、証の議論より悪性リンパ腫の除外(画像・生検)が最優先になります。",
+    question:"次に取るべき対応として最も適切なものはどれか。",
+    choices:["悪性リンパ腫など重大疾患の除外を優先し、画像検査・生検等の精査を行う","柴胡剤など漢方薬を試験的に投与し経過観察する","抗生剤を経験的に投与する","特に検査は行わず経過観察のみとする"],
+    answer:0,
+    keyPoint:"発熱・寝汗・体重減少(B症状)+辺縁不整リンパ節+LDH上昇は悪性リンパ腫を強く疑うred flag。漢方より画像・生検での精査を最優先する。",
+    differentials:[
+      { name:"柴胡剤など漢方を試験投与し経過観察", reason:"証に合っても、悪性リンパ腫を見逃し診断・治療を遅らせる危険がある。" },
+      { name:"抗生剤を経験的に投与", reason:"B症状・辺縁不整の腫瘤性リンパ節には根拠が乏しく、精査を遅らせる。" },
+      { name:"検査せず経過観察のみ", reason:"red flagを放置することになり不適。" }
+    ],
+    explain:"<b>正解:悪性リンパ腫など重大疾患の除外を優先し、画像検査・生検等の精査を行う</b><br>発熱・寝汗・体重減少(いわゆるB症状)を伴う持続性リンパ節腫脹は悪性リンパ腫などの重篤な疾患を疑うべき所見です。漢方治療の適応を検討する前に、西洋医学的な精査・鑑別診断を優先する必要があります。<br><b>臨床的根拠:</b>B症状(不明熱・寝汗・6か月以内に10%以上の体重減少)は悪性リンパ腫(Hodgkin/非Hodgkin)のステージング基準に含まれ、診断・治療方針に直結する。LDH上昇は予後不良因子。リンパ節腫大の確定診断には組織生検が不可欠(日本血液学会『造血器腫瘍診療ガイドライン』参照)。<br><b>漢方の位置づけ:</b>確定診断・標準治療が先行した後の支持療法として、十全大補湯・補中益気湯などが補助的に用いられる場合がある。",
+    caution:"厚労省の臨床研修到達目標でも、症候から重篤な疾患を鑑別するプロセス(臨床推論)が強調されている。"
+  },
+  {
+    id:31, category:"安全性・鑑別診断", tag:"必修症候:体重減少・食欲不振(red flag)",
+    case:"78歳男性。主訴:体重減少、食欲不振。病歴:原因不明の体重減少と食欲不振が3か月持続している(3か月で5kg減少)。既往歴:特記事項なし。BMI19.1(身長165cm/体重52kg)。血圧118/72mmHg、脈拍78/分。血液検査:WBC 6100/μL、Hb 10.5g/dL、Plt 20.0万/μL、CRP 2.1mg/dL、AST 24U/L、ALT 20U/L、BUN 18mg/dL、Cr 1.0mg/dL、Na 137mEq/L、K 4.0mEq/L、血糖 96mg/dL、便潜血(2回法)陽性。腹部CT:大腸に壁肥厚を疑う所見があり、精査が必要と判断された。",
+    exam:{ tongue:"舌質 淡でやや乾、苔は少ない(慢性消耗)。", pulse:"沈・細・弱。", abdomen:"腹力軟弱。所見は気血両虚様だが、便潜血陽性・CT壁肥厚があり証より器質的精査が優先。" },
+    examPoint:"舌脈腹は気血両虚を思わせ補剤を使いたくなりますが、便潜血陽性・CTの大腸壁肥厚という所見がある以上、四診の証より大腸癌など器質的疾患の除外が最優先。中級では『虚証らしい四診所見があっても、red flagがあれば補剤の前に精査』という判断が学習目標です。",
+    question:"次に取るべき対応として最も適切なものはどれか。",
+    choices:["まず悪性腫瘍など器質的疾患の除外を行う","補中益気湯を開始し経過観察する","摂食障害と判断し精神科に紹介する","漢方薬で症状緩和を図りつつ特に検査は行わない"],
+    answer:0,
+    keyPoint:"高齢者の体重減少・食欲不振+便潜血陽性+CTの大腸壁肥厚は悪性腫瘍を疑うred flag。虚証らしい四診所見があっても器質的疾患の除外を最優先する。",
+    differentials:[
+      { name:"補中益気湯を開始し経過観察", reason:"気虚に見えても、大腸癌など器質的疾患を見逃す危険がある。" },
+      { name:"摂食障害と判断し精神科に紹介", reason:"便潜血陽性・CT壁肥厚という器質的所見を説明できず誤り。" },
+      { name:"漢方で緩和し検査しない", reason:"red flagを放置することになり不適。" }
+    ],
+    explain:"<b>正解:まず悪性腫瘍など器質的疾患の除外を行う</b><br>高齢者の原因不明の体重減少・食欲不振は悪性腫瘍など重篤な疾患の可能性があり、漢方薬による対症療法の前に器質的疾患の除外が必須です。鑑別診断が完了した上で、補助療法として補中益気湯などの併用を検討します。<br><b>臨床的根拠:</b>高齢者の意図しない体重減少(6か月で5%以上)・食欲不振は悪性腫瘍・うつ病・心不全・甲状腺疾患などの早期発見に直結する重要な警告サインとされる(ICD-10/がん診療ガイドライン参照)。便潜血陽性は大腸癌の精査適応。<br><b>漢方の位置づけ:</b>確定診断・治療後の支持療法として、補中益気湯(免疫賦活・気虚改善)・十全大補湯(気血補充・化学療法副作用軽減)が補助的に用いられることがある。補中益気湯の免疫賦活作用については別途薬理・臨床エビデンス(id:7参照)がある。",
+    caution:"厚労省必修症候『体重減少、食欲不振』に該当。漢方は対症療法であり、原疾患の診断・治療に優先しない。"
+  }
+];
+
+const CATEGORIES = [...new Set(CASES.map(c => c.category))];
+
+// ---- 育成キャラクター(漢方くん) ----
+// 正解を3問重ねるごとに次の姿へ成長する
+const GROWTH_STAGES = [
+  { min:0,  emoji:"🌰", label:"タネ ｢漢方くん｣",     sub:"正解を3問重ねるごとに育っていきます" },
+  { min:3,  emoji:"🌱", label:"発芽 ｢漢方くん｣",     sub:"芽が出てきました。あと少しで葉が育ちます" },
+  { min:6,  emoji:"🌿", label:"若葉 ｢漢方くん｣",     sub:"葉が増えてきました。学習が身についています" },
+  { min:9,  emoji:"🍃", label:"成長期 ｢漢方くん｣",   sub:"すくすく成長中。応用力もついてきました" },
+  { min:12, emoji:"🌸", label:"開花 ｢漢方くん｣",     sub:"花が咲きました。かなりの実力です" },
+  { min:15, emoji:"🌳", label:"漢方博士 ｢漢方くん｣", sub:"立派に育ちました。漢方マスターレベルです" }
+];
+const CHARACTER_KEY = 'kampoCharacterTotalCorrect_intermediate';
+
+function getTotalCorrect(){
+  try{
+    return parseInt(localStorage.getItem(CHARACTER_KEY) || '0', 10) || 0;
+  }catch(e){ return 0; }
+}
+function setTotalCorrect(v){
+  try{ localStorage.setItem(CHARACTER_KEY, String(v)); }catch(e){ /* localStorage無効環境は無視 */ }
+}
+function getStageIndex(totalCorrect){
+  let idx = 0;
+  for(let i=0;i<GROWTH_STAGES.length;i++){
+    if(totalCorrect >= GROWTH_STAGES[i].min) idx = i;
+  }
+  return idx;
+}
+function renderCharacter(totalCorrect, justGrew){
+  const stageIdx = getStageIndex(totalCorrect);
+  const stage = GROWTH_STAGES[stageIdx];
+  const nextStage = GROWTH_STAGES[stageIdx+1];
+
+  document.getElementById('characterEmoji').textContent = stage.emoji;
+  document.getElementById('characterLabel').textContent = stage.label;
+
+  const fill = document.getElementById('characterProgressFill');
+  if(nextStage){
+    const span = nextStage.min - stage.min;
+    const progressed = totalCorrect - stage.min;
+    fill.style.width = `${Math.min(100, (progressed/span)*100)}%`;
+    document.getElementById('characterSub').textContent = `${stage.sub}(次の成長まであと${nextStage.min - totalCorrect}問正解)`;
+  } else {
+    fill.style.width = '100%';
+    document.getElementById('characterSub').textContent = stage.sub;
+  }
+
+  if(justGrew){
+    const emojiEl = document.getElementById('characterEmoji');
+    emojiEl.classList.remove('bounce');
+    // reflow trigger
+    void emojiEl.offsetWidth;
+    emojiEl.classList.add('bounce');
+    showLevelUpToast(`${stage.emoji} ${stage.label} に成長しました!`);
+  }
+}
+function showLevelUpToast(msg){
+  const toast = document.getElementById('levelUpToast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+function registerCorrectAnswer(){
+  const before = getTotalCorrect();
+  const beforeStage = getStageIndex(before);
+  const after = before + 1;
+  setTotalCorrect(after);
+  const afterStage = getStageIndex(after);
+  renderCharacter(after, afterStage > beforeStage);
+}
+
+let activeCases = [];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+let history = [];
+
+const startScreen = document.getElementById('startScreen');
+const quizScreen = document.getElementById('quizScreen');
+const endScreen = document.getElementById('endScreen');
+const categoryList = document.getElementById('categoryList');
+
+CATEGORIES.forEach(cat => {
+  const label = document.createElement('label');
+  label.innerHTML = `<input type="checkbox" value="${cat}" checked> ${cat}`;
+  categoryList.appendChild(label);
+});
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  const checked = Array.from(categoryList.querySelectorAll('input:checked')).map(i => i.value);
+  activeCases = CASES.filter(c => checked.includes(c.category));
+  if(activeCases.length === 0){ activeCases = [...CASES]; }
+  // shuffle
+  activeCases = activeCases.map(c=>c).sort(() => Math.random() - 0.5);
+  currentIndex = 0;
+  score = 0;
+  history = [];
+  startScreen.classList.add('hidden');
+  endScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  renderCase();
+});
+
+function renderExam(c){
+  const box = document.getElementById('examBox');
+  if(c.exam){
+    box.classList.remove('hidden');
+    box.innerHTML = `<div class="exam-title">漢方診察所見(四診:望診・切診)</div>
+      <div class="exam-row"><span class="exam-label">舌診</span><span>${c.exam.tongue}</span></div>
+      <div class="exam-row"><span class="exam-label">脈診</span><span>${c.exam.pulse}</span></div>
+      <div class="exam-row"><span class="exam-label">腹診</span><span>${c.exam.abdomen}</span></div>`;
+  } else {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+  }
+}
+
+function renderDiffHtml(c){
+  if(!c.keyPoint && !(c.differentials && c.differentials.length)) return '';
+  let html = '<div class="diff-box">';
+  if(c.keyPoint){
+    html += `<div class="diff-key"><b>正解の決め手:</b> ${c.keyPoint}</div>`;
+  }
+  if(c.differentials && c.differentials.length){
+    html += '<div class="diff-title">鑑別処方と鑑別理由</div>';
+    html += c.differentials.map(d => `<div class="diff-row"><span class="diff-name">${d.name}</span><span>${d.reason}</span></div>`).join('');
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderCase(){
+  answered = false;
+  const c = activeCases[currentIndex];
+  document.getElementById('progressLabel').textContent = `症例 ${currentIndex+1} / ${activeCases.length}`;
+  document.getElementById('scoreLabel').textContent = `スコア: ${score}`;
+  document.getElementById('progressFill').style.width = `${(currentIndex/activeCases.length)*100}%`;
+  document.getElementById('caseTag').textContent = c.tag;
+  document.getElementById('caseText').textContent = c.case;
+  renderExam(c);
+  document.getElementById('questionText').textContent = c.question;
+
+  const choicesDiv = document.getElementById('choices');
+  choicesDiv.innerHTML = '';
+  c.choices.forEach((choice, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice;
+    btn.addEventListener('click', () => selectAnswer(idx));
+    choicesDiv.appendChild(btn);
+  });
+
+  document.getElementById('explainBox').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered = true;
+  const c = activeCases[currentIndex];
+  const buttons = document.querySelectorAll('.choice-btn');
+  const isCorrect = idx === c.answer;
+  if(isCorrect){
+    score++;
+    registerCorrectAnswer();
+  }
+
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if(i === c.answer) btn.classList.add('correct');
+    else if(i === idx) btn.classList.add('wrong');
+  });
+
+  history.push({
+    case: c.case,
+    question: c.question,
+    chosen: c.choices[idx],
+    correctAnswer: c.choices[c.answer],
+    isCorrect: isCorrect,
+    explain: c.explain,
+    examPoint: c.examPoint,
+    caution: c.caution
+  });
+
+  const explainBox = document.getElementById('explainBox');
+  const resultIcon = document.getElementById('resultIcon');
+  resultIcon.textContent = isCorrect ? '正解です' : '不正解';
+  resultIcon.className = 'result-icon ' + (isCorrect ? 'ok' : 'no');
+  document.getElementById('explainText').innerHTML = c.explain
+    + (c.examPoint ? `<div class="exam-point"><b>舌・脈・腹からの読み解き:</b> ${c.examPoint}</div>` : '')
+    + renderDiffHtml(c)
+    + (c.caution ? `<div class="caution">注意点: ${c.caution}</div>` : '');
+  explainBox.classList.remove('hidden');
+
+  document.getElementById('scoreLabel').textContent = `スコア: ${score}`;
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  currentIndex++;
+  if(currentIndex >= activeCases.length){
+    showEnd();
+  } else {
+    renderCase();
+  }
+});
+
+function showEnd(){
+  quizScreen.classList.add('hidden');
+  endScreen.classList.remove('hidden');
+  const pct = Math.round((score/activeCases.length)*100);
+  document.getElementById('finalScore').textContent = `${score} / ${activeCases.length} (${pct}%)`;
+  let comment = '';
+  if(pct >= 90) comment = '素晴らしい習熟度です。舌・脈・腹の所見から証を読み解く力が身についています。';
+  else if(pct >= 70) comment = '良く理解できています。間違えた症例の四診所見と読み解きを見直しておきましょう。';
+  else if(pct >= 50) comment = '基本概念の確認をおすすめします。舌・脈・腹の用語と証の対応を中心に復習しましょう。';
+  else comment = '虚実・気血水・証の基本と、舌診・脈診・腹診の基本用語(スタート画面の予習)から復習しましょう。';
+  document.getElementById('finalComment').textContent = comment;
+  document.getElementById('reviewList').innerHTML = '';
+  document.getElementById('reviewList').classList.add('hidden');
+}
+
+document.getElementById('reviewBtn').addEventListener('click', () => {
+  const list = document.getElementById('reviewList');
+  list.classList.remove('hidden');
+  list.innerHTML = history.map((h, i) => `
+    <div class="review-item">
+      <div class="q">${i+1}. ${h.question}</div>
+      <div style="color:var(--muted); margin:4px 0;">${h.case}</div>
+      <div class="${h.isCorrect ? 'ans-ok' : 'ans-no'}">あなたの解答: ${h.chosen} ${h.isCorrect ? '(正解)' : '(不正解 / 正解: ' + h.correctAnswer + ')'}</div>
+    </div>
+  `).join('');
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  endScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+});
+
+document.getElementById('backToStartBtn').addEventListener('click', () => {
+  if(answered || currentIndex > 0){
+    if(!confirm('スタート画面に戻ります。現在の学習の進捗はリセットされます。よろしいですか?')) return;
+  }
+  quizScreen.classList.add('hidden');
+  endScreen.classList.add('hidden');
+  startScreen.classList.remove('hidden');
+});
+
+document.getElementById('characterResetBtn').addEventListener('click', () => {
+  if(confirm('育てた漢方くんをタネの状態に戻します。よろしいですか?')){
+    setTotalCorrect(0);
+    renderCharacter(0, false);
+  }
+});
+
+// 初期表示
+renderCharacter(getTotalCorrect(), false);
+</script>
+
+</body>
+</html>
